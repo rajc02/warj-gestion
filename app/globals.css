@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Colores del diseño aprobado (ver CLAUDE.md). */
+@theme inline {
+  --color-fondo: #f3f4f6;
+  --color-tarjeta: #ffffff;
+  --color-borde: #e6e8ec;
+  --color-texto: #15181d;
+  --color-texto-suave: #5e6672;
+  --color-primario: #2e5bdb;
+  --color-primario-suave: #eaf0ff;
+  /* El amarillo WARJ solo va en el logo y en detalles. */
+  --color-acento: #f5b301;
+  --color-exito: #12805c;
+  --color-aviso: #a35f00;
+  --color-aviso-fondo: #fff3dc;
+  --color-error: #c23b3b;
+  --color-error-fondo: #fdecec;
+  --font-sans: var(--font-jakarta);
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
