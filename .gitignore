@@ -30,3 +30,5 @@ npm-debug.log*
 
 # Claude Code (configuración local)
 .claude/settings.local.json
+
+/app/generated/prisma
