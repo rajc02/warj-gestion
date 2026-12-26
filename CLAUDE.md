@@ -21,6 +21,7 @@ Fuera de alcance por ahora: facturación electrónica, conciliación bancaria y 
   primario #2E5BDB (suave #EAF0FF), acento WARJ #F5B301 (solo logo y detalles),
   éxito #12805C, aviso #A35F00 (fondo #FFF3DC), error #C23B3B (fondo #FDECEC).
 - PostgreSQL + Prisma, con migraciones versionadas
+- Prisma fijado en la versión exacta 7.10.1 (`prisma` y `@prisma/client`, sin `^`). No se actualiza a Prisma 8 sin decidirlo antes: usa otra arquitectura (`contract.prisma`) y no cubre `@db.Decimal`, que necesitan las reglas de dinero.
 - Zod para validar todo lo que entra al servidor
 - Almacenamiento compatible con S3 para fotos, vouchers y PDF
 
