@@ -27,7 +27,17 @@ Fuera de alcance por ahora: facturación electrónica, conciliación bancaria y 
 
 ## Comandos
 
-Completa esta sección cuando exista el proyecto (dev, build, test, lint, migraciones, seed, importación del Excel).
+Necesitas Node.js 24 y Docker. Copia `.env.example` a `.env` antes de arrancar.
+
+- `npm run dev`: servidor de desarrollo en http://localhost:3000
+- `npm run build` / `npm start`: compilar y correr en modo producción
+- `npm test`: pruebas unitarias (Vitest); `npm run test:watch` las repite al guardar
+- `npm run lint` y `npm run typecheck`: ESLint y TypeScript sin compilar
+- `npm run db:up` / `npm run db:down`: levanta o apaga PostgreSQL local (Docker)
+- `npm run db:migrar`: crea y aplica una migración en desarrollo (`prisma migrate dev`)
+- `npm run db:migrar:prod`: aplica las migraciones pendientes (`prisma migrate deploy`), también en el despliegue
+
+Pendientes de agregar cuando existan: seed e importación del Excel.
 
 ## Idioma y nombres
 
