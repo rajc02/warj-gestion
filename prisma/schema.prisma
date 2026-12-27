@@ -80,8 +80,11 @@ model Empresa {
   telefono                String @default("")
   cuentasTextoPdf         String @default("") @map("cuentas_texto_pdf")
   cotizacionNumeroInicial Int    @default(1) @map("cotizacion_numero_inicial")
+  // Punto de partida de cada cotización nueva; en cada una se pueden cambiar.
+  cotizacionEntrega       String @default("") @map("cotizacion_entrega")
+  cotizacionFormaPago     String @default("") @map("cotizacion_forma_pago")
   cotizacionValidezDias   Int?   @map("cotizacion_validez_dias")
-  cotizacionCondiciones   String @default("") @map("cotizacion_condiciones")
+  cotizacionObservaciones String @default("") @map("cotizacion_observaciones")
 
   @@map("empresa")
 }
@@ -145,4 +148,15 @@ model GastoFijo {
   cuenta      Cuenta    @relation(fields: [cuentaId], references: [id])
 
   @@map("gasto_fijo")
+}
+
+// Una fila por consulta hecha a APIsPERU: de aquí sale el contador mensual de
+// Ajustes (plan gratuito: 1000 al mes). No guarda qué se consultó.
+model ConsultaApisperu {
+  id       Int      @id @default(autoincrement())
+  tipo     String   @db.VarChar(3)
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  @@index([creadoEn])
+  @@map("consulta_apisperu")
 }

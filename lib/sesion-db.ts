@@ -73,17 +73,20 @@ export async function cerrarSesionPorToken(
 }
 
 // Al cambiar la contraseña se cierran todas las sesiones, menos la indicada.
+// Devuelve cuántas cerró.
 export async function cerrarOtrasSesiones(
-  db: PrismaClient,
+  // Acepta también una transacción, para cerrarlas junto con otro cambio.
+  db: Pick<PrismaClient, "sesion">,
   usuarioId: number,
   conservarToken?: string,
-): Promise<void> {
-  await db.sesion.deleteMany({
+): Promise<number> {
+  const { count } = await db.sesion.deleteMany({
     where: {
       usuarioId,
       ...(conservarToken ? { NOT: { tokenHash: hashToken(conservarToken) } } : {}),
     },
   });
+  return count;
 }
 
 export async function limpiarSesionesExpiradas(

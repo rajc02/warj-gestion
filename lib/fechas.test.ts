@@ -4,6 +4,7 @@ import {
   ayudaDiaDelMes,
   diaEfectivoDelMes,
   formatearFecha,
+  formatearFechaHora,
   leerFechaIso,
   ultimoDiaDelMes,
 } from "./fechas";
@@ -69,5 +70,19 @@ describe("ayudaDiaDelMes", () => {
     for (const d of [29, 30, 31]) {
       expect(ayudaDiaDelMes(d)).toBe(`En los meses que no tienen día ${d} (por ejemplo, febrero), se registra el último día del mes.`);
     }
+  });
+});
+
+describe("formatearFechaHora", () => {
+  it("usa la hora de Lima (UTC-5), no la del servidor", () => {
+    expect(formatearFechaHora(new Date("2026-12-27T15:35:00Z"))).toBe("27/12/2026 10:35");
+  });
+
+  it("cruza el día: las 03:00 UTC son las 22:00 del día anterior en Lima", () => {
+    expect(formatearFechaHora(new Date("2027-01-01T03:00:00Z"))).toBe("31/12/2026 22:00");
+  });
+
+  it("medianoche en Lima se escribe 00:00, no 24:00", () => {
+    expect(formatearFechaHora(new Date("2027-01-01T05:00:00Z"))).toBe("01/01/2027 00:00");
   });
 });

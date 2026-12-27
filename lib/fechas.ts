@@ -35,3 +35,18 @@ export function ayudaDiaDelMes(dia: number): string | null {
   if (!Number.isInteger(dia) || dia < 29 || dia > 31) return null;
   return `En los meses que no tienen día ${dia} (por ejemplo, febrero), se registra el último día del mes.`;
 }
+
+// dd/mm/aaaa hh:mm (24 h), en hora de Lima: es una marca de tiempo real, no un día.
+export function formatearFechaHora(instante: Date): string {
+  const partes = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Lima",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(instante);
+  const v = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${v("day")}/${v("month")}/${v("year")} ${v("hour")}:${v("minute")}`;
+}
