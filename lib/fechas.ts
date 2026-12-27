@@ -19,3 +19,19 @@ export function formatearFecha(fecha: Date): string {
   const [anio, mes, dia] = aFechaIso(fecha).split("-");
   return `${dia}/${mes}/${anio}`;
 }
+
+// mes va de 1 a 12.
+export function ultimoDiaDelMes(anio: number, mes: number): number {
+  return new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+}
+
+// Un gasto fijo del día 31 en febrero se registra el 28 o 29: el último del mes.
+export function diaEfectivoDelMes(dia: number, anio: number, mes: number): number {
+  return Math.min(dia, ultimoDiaDelMes(anio, mes));
+}
+
+// Ayuda para el campo "día del mes": solo hace falta desde el 29.
+export function ayudaDiaDelMes(dia: number): string | null {
+  if (!Number.isInteger(dia) || dia < 29 || dia > 31) return null;
+  return `En los meses que no tienen día ${dia} (por ejemplo, febrero), se registra el último día del mes.`;
+}

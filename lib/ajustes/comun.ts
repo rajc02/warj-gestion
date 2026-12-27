@@ -3,6 +3,16 @@ import type { z } from "zod";
 // Error con mensaje listo para mostrarle a la persona.
 export class ErrorAjustes extends Error {}
 
+// Error de regla que corresponde a un campo concreto del formulario.
+export class ErrorDeCampo extends ErrorAjustes {
+  constructor(
+    readonly campo: string,
+    mensaje: string,
+  ) {
+    super(mensaje);
+  }
+}
+
 export type EstadoForm = {
   ok?: string;
   error?: string;
