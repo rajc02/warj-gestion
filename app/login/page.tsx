@@ -5,7 +5,7 @@ import { Tarjeta } from "@/components/ui/tarjeta";
 import { obtenerSesion } from "@/lib/sesion";
 import { FormularioLogin } from "./formulario";
 
-export const metadata: Metadata = { title: "Ingresar · WARJ Gestión" };
+export const metadata: Metadata = { title: "Ingresar" };
 
 // Quien ya tiene sesión no necesita ver el login. Va en su propio
 // <Suspense> porque leer la cookie no puede entrar en la parte estática.
