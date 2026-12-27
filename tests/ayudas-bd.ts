@@ -18,12 +18,12 @@ export async function limpiarBd(db: PrismaClient): Promise<void> {
 
 export async function crearUsuarioPrueba(
   db: PrismaClient,
-  datos: { rucLogin?: string; activo?: boolean } = {},
+  datos: { rucLogin?: string; activo?: boolean; hashContrasena?: string } = {},
 ) {
   return db.usuario.create({
     data: {
       rucLogin: datos.rucLogin ?? "20556171123",
-      hashContrasena: "hash-de-prueba",
+      hashContrasena: datos.hashContrasena ?? "hash-de-prueba",
       nombre: "Usuario de prueba",
       activo: datos.activo ?? true,
     },
