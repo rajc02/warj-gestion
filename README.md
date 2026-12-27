@@ -4,6 +4,12 @@ Plataforma web de gestión para WARJ DISTRIBUIDORES S.A.C. (Lima, Perú). Reempl
 
 Alcance, modelo de datos y etapas: `CLAUDE.md` y el documento base.
 
+## Entorno de prueba
+
+https://warj-gestion-production.up.railway.app
+
+Se despliega solo desde Railway con cada push a `main`. Antes de cada despliegue corre `prisma migrate deploy` (ver `railway.json`). Todavía no tiene datos reales.
+
 ## Cómo correrlo en local
 
 Necesitas Node.js 24 y Docker.
@@ -16,4 +22,4 @@ npx prisma migrate dev      # aplica las migraciones
 npm run dev                 # http://localhost:3000
 ```
 
-> El proyecto está en la Etapa 0 (preparación). Estos comandos estarán disponibles a medida que se completen los pasos de la etapa.
+Más comandos (pruebas, lint, migraciones) en `CLAUDE.md`.
