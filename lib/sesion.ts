@@ -1,20 +1,16 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { COOKIE_SEGURA, NOMBRE_COOKIE } from "@/lib/sesion-cookie";
 import {
   buscarSesionValida,
   cerrarSesionPorToken,
   crearSesion,
   type UsuarioSesion,
 } from "@/lib/sesion-db";
-
-const esProduccion = process.env.NODE_ENV === "production";
-
-// El prefijo __Host- obliga al navegador a aceptar la cookie solo por HTTPS,
-// sin dominio y en toda la ruta. En local (http) no se puede usar.
-export const NOMBRE_COOKIE = esProduccion ? "__Host-warj_sesion" : "warj_sesion";
 
 export async function iniciarSesion(
   usuarioId: number,
@@ -23,7 +19,7 @@ export async function iniciarSesion(
   const { token, expiraEn } = await crearSesion(db, usuarioId, recordar);
   (await cookies()).set(NOMBRE_COOKIE, token, {
     httpOnly: true,
-    secure: esProduccion,
+    secure: COOKIE_SEGURA,
     sameSite: "lax",
     path: "/",
     // Sin "recordar" la cookie muere al cerrar el navegador, y además
@@ -36,6 +32,9 @@ export async function iniciarSesion(
 export const obtenerSesion = cache(async (): Promise<UsuarioSesion | null> => {
   const token = (await cookies()).get(NOMBRE_COOKIE)?.value;
   if (!token) return null;
+  // La vigencia de la sesión depende de la hora actual: con Cache Components
+  // eso solo puede resolverse al atender la petición, nunca al prerenderizar.
+  await io();
   return buscarSesionValida(db, token);
 });
 
