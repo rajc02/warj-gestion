@@ -73,7 +73,7 @@ Quince tablas cubren la fase 1; todo monto se guarda como decimal con 2 decimale
 | cliente | id, tipo\_doc (RUC/DNI), numero\_doc único, nombre, contacto, telefono, email, agente\_retencion, activo | agente\_retencion queda para la fase de facturación |
 | direccion\_cliente | id, cliente\_id, direccion, tipo (fiscal/obra/otra), principal | La fiscal viene de APIsPERU |
 | producto | id, descripcion, unidad, precio\_base, activo | Catálogo; el precio base se cambia aquí |
-| cotizacion | id, numero, anio, fecha, cliente\_id, contacto, telefono, direccion, email, entrega, forma\_pago, validez\_dias (nulo = sin validez), observaciones, estado, proyecto\_id, pdf\_url | Único (numero, anio); estado: creada / proyecto / venta\_directa |
+| cotizacion | id, numero, anio, fecha, cliente\_id, contacto, telefono, direccion, email, entrega, forma\_pago, validez\_dias (nulo = sin validez), observaciones, estado, proyecto\_id, empresa\_datos (copia de Ajustes al crear), pdf\_url | Único (numero, anio); estado: creada / proyecto / venta\_directa |
 | cotizacion\_item | id, cotizacion\_id, orden, cantidad, unidad, descripcion, precio\_unitario, producto\_id | Hasta 15 ítems como en el Excel (configurable) |
 | proyecto | id, codigo (P-001), nombre, cliente\_id, fecha\_inicio, presupuesto\_estimado, estado\_entrega, estado\_cobro, cerrado\_en | Entrega: pendiente/entregado; cobro: pendiente/parcial/cobrado |
 | proyecto\_venta | id, proyecto\_id, fecha, documento (texto, ej. E001-120), monto\_sin\_igv, igv, total | Ventas facturadas del proyecto mientras se factura en SOL |
@@ -94,7 +94,7 @@ La base deja lista la aplicación vacía: se entra con RUC y contraseña, se ve 
 
 - Pantalla con RUC (11 dígitos, validado con dígito verificador) y contraseña.
 - Casilla “Recordar este equipo” (sesión de 30 días); sin ella, la sesión dura el día.
-- Bloqueo temporal tras 5 intentos fallidos; opción “Cambiar contraseña” en Ajustes.
+- Bloqueo de 15 minutos tras 5 intentos fallidos, con un mensaje que no dice si falló el RUC o la contraseña; opción “Cambiar contraseña” en Ajustes.
 - El primer usuario se crea con un comando de instalación, no desde la pantalla.
 
 **Estructura de pantalla**
@@ -104,13 +104,13 @@ La base deja lista la aplicación vacía: se entra con RUC y contraseña, se ve 
 
 **Ajustes**
 
-- Empresa: razón social, RUC, dirección, teléfonos, logo, firma y cuentas bancarias que salen en el PDF.
+- Empresa: razón social, RUC, dirección, teléfonos, logo, firma y cuentas bancarias que salen en el PDF. El logo y la firma se suben aquí y se guardan en la base de datos (PNG o JPG, máximo 1 MB), porque el PDF de la Etapa 3 los necesita antes de elegir el almacenamiento S3.
 - Cuentas: nombre, tipo y **saldo inicial con su fecha**; desde ahí el sistema calcula cada saldo.
 - Categorías: agregar, renombrar y desactivar.
 - Productos: descripción, unidad y precio base; importables desde el Excel.
 - Gastos fijos: detalle, categoría, monto, día del mes, cuenta y si lleva IGV.
 - Cotización: número con el que empieza el año en curso, validez por defecto, texto de condiciones por defecto.
-- Token de APIsPERU: se guarda solo en el servidor; en pantalla se ve enmascarado.
+- Token de APIsPERU: vive solo en la variable de entorno APISPERU\_TOKEN de Railway, nunca en la base de datos; Ajustes solo muestra si está configurado, enmascarado.
 
 ## Módulo Clientes
 
@@ -170,6 +170,12 @@ Cotizaciones reemplaza al Excel con los mismos campos y el mismo PDF, y suma la 
 
 - Una cotización guardada se puede editar; cada cambio queda en un historial (qué cambió, antes y después, fecha).
 - No se borran cotizaciones. Al editar se regenera el PDF con el mismo nombre.
+
+**Datos de la empresa y valores por defecto**
+
+- Los datos de la empresa (razón social, RUC, dirección, teléfonos, logo, firma y cuentas bancarias) se editan en Ajustes y no se escriben en cada cotización.
+- Al crear una cotización se guarda una **copia de esos datos** en la propia cotización. Si luego cambian en Ajustes, las cotizaciones nuevas usan los datos nuevos y las antiguas conservan los de su fecha, también al regenerar su PDF.
+- Entrega, forma de pago, validez y observaciones arrancan con los valores por defecto de Ajustes y se pueden cambiar en cada cotización sin tocar Ajustes.
 
 ## Módulo Proyectos
 
@@ -323,10 +329,10 @@ Se avanza en seis etapas, en este orden; cada una termina cuando cumple su lista
 
 **Etapa 0 — Preparación**
 
-- [ ] Repositorio en GitHub con el CLAUDE.md en la raíz
-- [ ] Proyecto Next.js + TypeScript + Tailwind + Prisma creado y corriendo en local
-- [ ] Base PostgreSQL de desarrollo y de producción elegidas; variables de entorno fuera del repositorio
-- [ ] Despliegue automático a un entorno de prueba en cada cambio
+- [x] Repositorio en GitHub con el CLAUDE.md en la raíz
+- [x] Proyecto Next.js + TypeScript + Tailwind + Prisma creado y corriendo en local
+- [x] Base PostgreSQL de desarrollo y de producción elegidas; variables de entorno fuera del repositorio
+- [x] Despliegue automático a un entorno de prueba en cada cambio
 
 **Etapa 1 — Base y ajustes**
 

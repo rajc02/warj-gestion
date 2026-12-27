@@ -24,3 +24,43 @@ body {
   color: var(--color-texto);
   font-family: var(--font-jakarta), system-ui, sans-serif;
 }
+
+/* Calendario (react-day-picker) con los colores del diseño aprobado. */
+.calendario .rdp-root {
+  --rdp-accent-color: #2e5bdb;
+  --rdp-accent-background-color: #eaf0ff;
+  --rdp-day-height: 36px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-border-radius: 10px;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  font-size: 14px;
+}
+.calendario .rdp-selected .rdp-day_button {
+  background: #2e5bdb;
+  border-color: #2e5bdb;
+  color: #fff;
+  font-weight: 700;
+}
+.calendario .rdp-today:not(.rdp-selected) .rdp-day_button {
+  background: #eaf0ff;
+  color: #2e5bdb;
+  font-weight: 700;
+}
+.calendario .rdp-day_button:hover:not(:disabled) {
+  background: #eaf0ff;
+}
+.calendario .rdp-selected .rdp-day_button:hover {
+  background: #2e5bdb;
+}
+.calendario .rdp-caption_label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.calendario .rdp-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5e6672;
+}

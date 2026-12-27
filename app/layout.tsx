@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "WARJ Gestión",
+  title: { default: "WARJ Gestión", template: "%s · WARJ Gestión" },
   description: "Plataforma de gestión de WARJ DISTRIBUIDORES S.A.C.",
 };
 

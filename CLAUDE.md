@@ -31,11 +31,12 @@ Necesitas Node.js 24 y Docker. Copia `.env.example` a `.env` antes de arrancar.
 
 - `npm run dev`: servidor de desarrollo en http://localhost:3000
 - `npm run build` / `npm start`: compilar y correr en modo producción
-- `npm test`: pruebas unitarias (Vitest); `npm run test:watch` las repite al guardar
+- `npm test`: pruebas unitarias y de integración (Vitest); `npm run test:watch` las repite al guardar. Las de integración (`*.integracion.test.ts`) usan la base `warj_gestion_test`, que se crea sola; necesitan `npm run db:up`
 - `npm run lint` y `npm run typecheck`: ESLint y TypeScript sin compilar
 - `npm run db:up` / `npm run db:down`: levanta o apaga PostgreSQL local (Docker)
 - `npm run db:migrar`: crea y aplica una migración en desarrollo (`prisma migrate dev`)
 - `npm run db:migrar:prod`: aplica las migraciones pendientes (`prisma migrate deploy`), también en el despliegue
+- `npm run crear-usuario`: crea el primer usuario administrador, la fila de empresa y las 3 cuentas iniciales (pide RUC, nombre y contraseña; solo corre si no hay usuarios). Corre contra la base que diga `DATABASE_URL`; para producción hay que usar la URL pública del PostgreSQL de Railway. Para correrlo sin terminal: `WARJ_RUC`, `WARJ_NOMBRE` y `WARJ_CONTRASENA`
 
 Pendientes de agregar cuando existan: seed e importación del Excel.
 
@@ -78,6 +79,20 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 - Una etapa por rama. Commits pequeños, con mensajes en español.
 - Orden dentro de una funcionalidad: esquema y migración, lógica del servidor con pruebas, pantalla.
 - Reutiliza los componentes de interfaz: tarjeta, botón, campo, chip de estado, tabla y menú lateral. No crees variantes nuevas sin motivo.
+- Patrón de las pantallas de lista (Cuentas es el modelo; aplícalo en Ajustes y en los módulos siguientes):
+  - La pantalla muestra solo la tabla, con un botón "+ Nueva …" arriba a la derecha.
+  - Regla general: toda acción que cambia datos guardados (editar, quitar, desactivar, reactivar, eliminar) pide confirmación en un modal y muestra un aviso al terminar. Crear solo muestra el aviso.
+  - Crear y Editar abren el mismo formulario en un `Modal` (vacío al crear, con datos al editar, con título distinto), con Guardar y Cancelar. Nunca llevan a un formulario fijo en la página.
+  - Crear solo muestra el aviso. Guardar una edición abre antes `ConfirmarCambios` con lo que cambió (antes → después); si no cambió nada, avisa "No hiciste cambios." y cierra. Si lo escrito no es válido, se envía igual y el servidor explica cada error. La comparación vive en una función pura con pruebas (ver `lib/ajustes/cuentas-cambios.ts`).
+  - Desactivar y Reactivar piden confirmación con `ConfirmarAccion`: explica qué pasa (ya no aparece en movimientos nuevos, el historial se conserva, se puede reactivar). Desactivar usa botón rojo (`tono="peligro"`); Reactivar, botón primario (`tono="primario"`).
+  - Eliminar de verdad solo si nunca se usó (sin movimientos ni referencias): botón "Eliminar" en la fila, con `ConfirmarAccion` en rojo que avisa que no se deshace. Si ya se usó, `NoSePuedeEliminar` explica por qué (dónde se usó) y ofrece Desactivar. El servidor lo vuelve a comprobar (`eliminar…` en `lib/ajustes/`) y las claves foráneas `RESTRICT` son la red de seguridad. Todo módulo nuevo que referencie una cuenta, categoría, producto o gasto fijo debe sumar su conteo a la función `describirUso…` de esa entidad.
+  - La fila inactiva se ve en gris con chip "Inactiva" y su botón pasa a "Reactivar". Las inactivas se ocultan y se ven con el `Interruptor` "Mostrar inactivas".
+  - Cada acción (crear, guardar, desactivar, reactivar) muestra un aviso corto con `useAviso()`. Los errores de validación van dentro del modal, debajo de cada campo.
+  - Componentes en `components/ui/`: `Modal`, `ConfirmarAccion`, `ConfirmarCambios`, `AvisosProvider`/`useAviso`, `Interruptor`, `Selector` (lista desplegable) y `SelectorFecha` (calendario en español, semana desde el lunes, botón "Hoy"). El botón rojo es `Boton variante="peligro"`.
+  - Los modales se abren arriba (no centrados). Las listas y el calendario se abren hacia abajo y solo se voltean si no caben; al voltearse no deben tapar el campo activo ni su etiqueta. Se verifica en 1366x768 y en celular.
+  - Pantallas de un solo registro (Empresa, Cotización…): usa `FichaEditable`. Entran en modo lectura (datos como texto y botón "Editar"); en edición hay Cancelar y Guardar cambios. Guardar abre `ConfirmarCambios` (antes → después) y termina con un aviso; Cancelar descarta y vuelve a lectura. Si hay cambios sin guardar, salir (enlace, Atrás o cerrar la pestaña) avisa con `useProtegerSalida`. Los resultados van con `useAviso()`, no dentro de la tarjeta, para que el diseño no se mueva.
+  - Imágenes (logo, firma): al elegir un archivo se valida tipo y tamaño con `validarImagen` (`lib/imagen.ts`, también en el servidor) y se abre un modal con la vista previa; solo se guarda si se confirma. Con imagen cargada hay "Cambiar" y "Quitar"; Quitar pide confirmación y explica qué pasa con lo ya emitido.
+  - No uses controles nativos del navegador (`<select>`, `<input type="date">`, casillas para activar o desactivar, `<dialog>`): usa esos componentes. Están hechos con Radix UI (modal, lista, interruptor, popover) y react-day-picker, que funcionan con teclado. Se envían en el formulario como cualquier campo (`name`).
 - La interfaz debe funcionar bien en una computadora de escritorio. En el celular debe poder usarse, aunque no sea perfecta.
 - Si algo del documento base es ambiguo, pregunta antes de asumir.
 - Antes de dar por terminada una tarea, corre las pruebas, el lint y el build, y revisa la pantalla en el navegador.
