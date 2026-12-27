@@ -29,10 +29,10 @@ body {
 .calendario .rdp-root {
   --rdp-accent-color: #2e5bdb;
   --rdp-accent-background-color: #eaf0ff;
-  --rdp-day-height: 40px;
+  --rdp-day-height: 36px;
   --rdp-day-width: 40px;
-  --rdp-day_button-height: 38px;
-  --rdp-day_button-width: 38px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 36px;
   --rdp-day_button-border-radius: 10px;
   --rdp-nav_button-height: 2rem;
   --rdp-nav_button-width: 2rem;

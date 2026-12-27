@@ -49,26 +49,31 @@ export function SelectorFecha({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
-        {etiqueta}
-      </label>
       <input type="hidden" name={name} value={valor} />
       <Popover.Root open={abierto} onOpenChange={setAbierto}>
-        <Popover.Trigger
-          id={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error || ayuda ? idMensaje : undefined}
-          className={`flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-tarjeta px-3.5 text-left text-sm outline-none focus:border-primario focus:ring-2 focus:ring-primario-suave ${
-            error ? "border-error" : "border-borde"
-          }`}
-        >
-          <span className={fecha ? "" : "text-texto-suave"}>{fecha ? formatearFecha(fecha) : "Elige una fecha"}</span>
-          <span className="text-texto-suave">
-            <Icono nombre="calendario" tamano={18} />
-          </span>
-        </Popover.Trigger>
+        {/* El ancla es la etiqueta más el campo: si el calendario tiene que
+            voltearse hacia arriba, queda por encima de la etiqueta y no la tapa. */}
+        <Popover.Anchor>
+          <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+            {etiqueta}
+          </label>
+          <Popover.Trigger
+            id={id}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error || ayuda ? idMensaje : undefined}
+            className={`flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-tarjeta px-3.5 text-left text-sm outline-none focus:border-primario focus:ring-2 focus:ring-primario-suave ${
+              error ? "border-error" : "border-borde"
+            }`}
+          >
+            <span className={fecha ? "" : "text-texto-suave"}>{fecha ? formatearFecha(fecha) : "Elige una fecha"}</span>
+            <span className="text-texto-suave">
+              <Icono nombre="calendario" tamano={18} />
+            </span>
+          </Popover.Trigger>
+        </Popover.Anchor>
         <Popover.Portal>
           <Popover.Content
+            side="bottom"
             align="start"
             sideOffset={6}
             collisionPadding={12}
@@ -79,24 +84,9 @@ export function SelectorFecha({
                 .querySelector<HTMLButtonElement>('.rdp-day_button[tabindex="0"]')
                 ?.focus();
             }}
-            className="calendario z-[60] rounded-2xl border border-borde bg-tarjeta p-3 shadow-lg outline-none"
+            className="calendario z-[60] max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-2xl border border-borde bg-tarjeta p-3 shadow-lg outline-none"
           >
-            <DayPicker
-              mode="single"
-              locale={es}
-              weekStartsOn={1}
-              required
-              selected={valor ? aLocal(valor) : undefined}
-              defaultMonth={valor ? aLocal(valor) : aLocal(hoy)}
-              today={aLocal(hoy)}
-              onSelect={(f) => elegir(aIso(f))}
-              formatters={{ formatCaption: (f) => etiquetaMes(aIso(f).slice(0, 7)) }}
-            />
-            <div className="mt-2 flex justify-end border-t border-borde pt-3">
-              <Boton variante="secundario" className="h-9 px-4" onClick={() => elegir(hoy)}>
-                Hoy
-              </Boton>
-            </div>
+            <Calendario valor={valor} hoy={hoy} onElegir={elegir} />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -109,6 +99,60 @@ export function SelectorFecha({
           {ayuda}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+// Vive aparte para que el mes visible vuelva al elegido cada vez que se abre.
+// "Hoy" y las flechas comparten una sola fila arriba: el calendario queda bajo
+// (unos 310 px) y cabe debajo del campo aun en pantallas de poca altura.
+function Calendario({ valor, hoy, onElegir }: { valor: string; hoy: string; onElegir: (iso: string) => void }) {
+  const [mes, setMes] = useState(aLocal(valor || hoy));
+  const mover = (delta: number) => setMes((m) => new Date(m.getFullYear(), m.getMonth() + delta, 1));
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="pl-1 text-[15px] font-bold" aria-live="polite">
+          {etiquetaMes(aIso(mes).slice(0, 7))}
+        </span>
+        <div className="flex items-center gap-1">
+          <Boton variante="secundario" className="mr-1 h-8 px-3 text-[13px]" onClick={() => onElegir(hoy)}>
+            Hoy
+          </Boton>
+          <button
+            type="button"
+            aria-label="Mes anterior"
+            onClick={() => mover(-1)}
+            className="flex size-8 items-center justify-center rounded-lg text-primario hover:bg-primario-suave focus-visible:outline-2 focus-visible:outline-primario"
+          >
+            <Icono nombre="izquierda" tamano={18} />
+          </button>
+          <button
+            type="button"
+            aria-label="Mes siguiente"
+            onClick={() => mover(1)}
+            className="flex size-8 items-center justify-center rounded-lg text-primario hover:bg-primario-suave focus-visible:outline-2 focus-visible:outline-primario"
+          >
+            <Icono nombre="derecha" tamano={18} />
+          </button>
+        </div>
+      </div>
+      <DayPicker
+        mode="single"
+        locale={es}
+        weekStartsOn={1}
+        required
+        hideNavigation
+        month={mes}
+        onMonthChange={setMes}
+        selected={valor ? aLocal(valor) : undefined}
+        today={aLocal(hoy)}
+        onSelect={(f) => onElegir(aIso(f))}
+        // El mes ya se muestra arriba; aquí solo queda para lectores de pantalla.
+        classNames={{ month_caption: "sr-only" }}
+        formatters={{ formatCaption: (f) => etiquetaMes(aIso(f).slice(0, 7)) }}
+      />
     </div>
   );
 }

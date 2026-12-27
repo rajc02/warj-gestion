@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { db } from "@/lib/db";
-import { listarCuentas } from "@/lib/ajustes/cuentas";
+import { describirUsoCuenta, listarCuentas } from "@/lib/ajustes/cuentas";
 import { hoyEnLima } from "@/lib/instalacion";
 import { aFechaIso } from "@/lib/fechas";
 import { exigirSesion } from "@/lib/sesion";
@@ -36,6 +36,7 @@ async function Contenido() {
         saldoInicial: c.saldoInicial.toFixed(2),
         fechaSaldoInicial: aFechaIso(c.fechaSaldoInicial),
         activa: c.activa,
+        uso: describirUsoCuenta(c._count),
       }))}
     />
   );

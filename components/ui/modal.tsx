@@ -4,7 +4,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 import { Icono } from "./iconos";
 
-// Radix se encarga del foco atrapado, Escape, el fondo bloqueado y de apilar bien
+// Se abre cerca de la parte superior (no centrado): así las listas y el
+// calendario tienen espacio debajo del campo. Radix se encarga del foco atrapado, Escape, el fondo bloqueado y de apilar bien
 // otros modales, desplegables y calendarios abiertos encima. El contenido solo
 // existe mientras está abierto, así cada vez que se abre los formularios empiezan
 // limpios.
@@ -27,7 +28,7 @@ export function Modal({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-borde bg-tarjeta p-6 text-texto shadow-xl ${
+          className={`fixed top-[max(1rem,6vh)] left-1/2 z-50 max-h-[calc(100dvh-max(1rem,6vh)-1rem)] w-[calc(100%-2rem)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-borde bg-tarjeta p-6 text-texto shadow-xl ${
             ancho === "sm" ? "max-w-md" : "max-w-xl"
           }`}
         >

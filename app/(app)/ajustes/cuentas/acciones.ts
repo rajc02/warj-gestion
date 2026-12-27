@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { ErrorAjustes, SOLO_LECTURA, erroresDeZod, type EstadoForm } from "@/lib/ajustes/comun";
-import { actualizarCuenta, cambiarEstadoCuenta, crearCuenta, cuentaSchema } from "@/lib/ajustes/cuentas";
+import {
+  actualizarCuenta,
+  cambiarEstadoCuenta,
+  crearCuenta,
+  cuentaSchema,
+  eliminarCuenta,
+} from "@/lib/ajustes/cuentas";
 import { exigirSesion } from "@/lib/sesion";
 
 const texto = (f: FormData, campo: string) => String(f.get(campo) ?? "");
@@ -49,4 +55,19 @@ export async function cambiarEstado(id: number, activa: boolean): Promise<Estado
   }
   revalidatePath("/ajustes/cuentas");
   return { ok: activa ? "Cuenta reactivada." : "Cuenta desactivada." };
+}
+
+export async function eliminar(id: number): Promise<EstadoForm> {
+  const usuario = await exigirSesion();
+  if (usuario.rol !== "admin") return { error: SOLO_LECTURA };
+  if (!Number.isInteger(id)) return { error: "La cuenta no existe." };
+
+  try {
+    await eliminarCuenta(db, id);
+  } catch (error) {
+    if (error instanceof ErrorAjustes) return { error: error.message };
+    throw error;
+  }
+  revalidatePath("/ajustes/cuentas");
+  return { ok: "Cuenta eliminada." };
 }

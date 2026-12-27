@@ -6,6 +6,8 @@ import {
   cambiarEstadoCuenta,
   crearCuenta,
   cuentaSchema,
+  describirUsoCuenta,
+  eliminarCuenta,
   listarCuentas,
   obtenerCuenta,
 } from "./cuentas";
@@ -108,5 +110,60 @@ describe("activar y desactivar", () => {
     await crearCuenta(db, datos({ nombre: "C" }));
     await cambiarEstadoCuenta(db, a.id, false);
     expect((await listarCuentas(db)).map((c) => c.nombre)).toEqual(["B", "C", "A"]);
+  });
+});
+
+async function gastoFijoDe(cuentaId: number) {
+  const categoria = await db.categoria.create({ data: { nombre: "Alquiler", tipo: "gasto" } });
+  return db.gastoFijo.create({
+    data: { detalle: "Alquiler local", categoriaId: categoria.id, monto: "1500.00", dia: 5, cuentaId, conIgv: false },
+  });
+}
+
+describe("eliminar", () => {
+  it("elimina de verdad una cuenta que nunca se usó", async () => {
+    const c = await crearCuenta(db, datos());
+    const otra = await crearCuenta(db, datos({ nombre: "Otra" }));
+    await eliminarCuenta(db, c.id);
+    expect(await obtenerCuenta(db, c.id)).toBeNull();
+    expect(await obtenerCuenta(db, otra.id)).not.toBeNull();
+  });
+
+  it("no elimina una cuenta usada en un gasto fijo, aunque esté desactivada", async () => {
+    const c = await crearCuenta(db, datos());
+    await gastoFijoDe(c.id);
+    await expect(eliminarCuenta(db, c.id)).rejects.toThrow("ya se usó");
+    await cambiarEstadoCuenta(db, c.id, false);
+    await expect(eliminarCuenta(db, c.id)).rejects.toBeInstanceOf(ErrorAjustes);
+    expect(await obtenerCuenta(db, c.id)).not.toBeNull();
+  });
+
+  it("al quitar la referencia, ya se puede eliminar", async () => {
+    const c = await crearCuenta(db, datos());
+    const g = await gastoFijoDe(c.id);
+    await db.gastoFijo.delete({ where: { id: g.id } });
+    await eliminarCuenta(db, c.id);
+    expect(await obtenerCuenta(db, c.id)).toBeNull();
+  });
+
+  it("falla con mensaje claro si no existe", async () => {
+    await expect(eliminarCuenta(db, 999)).rejects.toThrow("La cuenta no existe.");
+  });
+
+  it("la lista trae cuántas veces se usó y la frase para explicarlo", async () => {
+    const a = await crearCuenta(db, datos({ nombre: "A" }));
+    const b = await crearCuenta(db, datos({ nombre: "B" }));
+    await gastoFijoDe(a.id);
+    const lista = await listarCuentas(db);
+    const uso = (id: number) => describirUsoCuenta(lista.find((c) => c.id === id)!._count);
+    expect(uso(a.id)).toBe("1 gasto fijo");
+    expect(uso(b.id)).toBeNull();
+    expect(describirUsoCuenta({ gastosFijos: 3 })).toBe("3 gastos fijos");
+  });
+
+  it("la base misma rechaza borrar una cuenta referenciada (red de seguridad, código P2003)", async () => {
+    const c = await crearCuenta(db, datos());
+    await gastoFijoDe(c.id);
+    await expect(db.cuenta.delete({ where: { id: c.id } })).rejects.toMatchObject({ code: "P2003" });
   });
 });

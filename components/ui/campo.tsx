@@ -108,7 +108,7 @@ export function AreaTexto({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || ayuda ? idMensaje : undefined}
-        className={`min-h-28 w-full rounded-xl border bg-tarjeta px-3.5 py-3 text-sm outline-none focus:border-primario focus:ring-2 focus:ring-primario-suave ${
+        className={`min-h-20 w-full rounded-xl border bg-tarjeta px-3.5 py-3 text-sm outline-none focus:border-primario focus:ring-2 focus:ring-primario-suave ${
           error ? "border-error" : "border-borde"
         }`}
         {...props}

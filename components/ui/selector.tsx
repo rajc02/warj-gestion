@@ -51,8 +51,12 @@ export function Selector({
         <Select.Portal>
           <Select.Content
             position="popper"
+            side="bottom"
             sideOffset={6}
-            className="z-[60] w-(--radix-select-trigger-width) overflow-hidden rounded-xl border border-borde bg-tarjeta p-1 shadow-lg"
+            collisionPadding={12}
+            // Si de verdad no cabe abajo y se voltea, sube un poco más para no
+            // tapar la etiqueta del campo (28 px = su alto con el margen).
+            className="z-[60] max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-y-auto rounded-xl border border-borde bg-tarjeta p-1 shadow-lg data-[side=top]:-translate-y-7"
           >
             <Select.Viewport>
               {opciones.map((o) => (

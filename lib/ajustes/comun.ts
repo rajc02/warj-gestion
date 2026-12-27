@@ -23,3 +23,9 @@ export function erroresDeZod(error: z.ZodError): Record<string, string> {
   }
   return errores;
 }
+
+// La base rechaza borrar algo que otra tabla todavía referencia (código P2003).
+// Sirve de red de seguridad si alguien lo usó justo después de abrir la pantalla.
+export function esErrorDeReferencia(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2003";
+}

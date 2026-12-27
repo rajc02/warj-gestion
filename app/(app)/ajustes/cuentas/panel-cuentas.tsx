@@ -7,10 +7,11 @@ import { ChipEstado } from "@/components/ui/chip-estado";
 import { ConfirmarAccion } from "@/components/ui/confirmar-accion";
 import { Interruptor } from "@/components/ui/interruptor";
 import { Modal } from "@/components/ui/modal";
+import { NoSePuedeEliminar } from "@/components/ui/no-se-puede-eliminar";
 import { Tabla } from "@/components/ui/tabla";
 import { formatearSoles } from "@/lib/dinero";
 import { formatearFecha, leerFechaIso } from "@/lib/fechas";
-import { cambiarEstado } from "./acciones";
+import { cambiarEstado, eliminar } from "./acciones";
 import { FormularioCuenta } from "./formulario-cuenta";
 
 export type CuentaFila = {
@@ -20,11 +21,13 @@ export type CuentaFila = {
   saldoInicial: string;
   fechaSaldoInicial: string; // aaaa-mm-dd
   activa: boolean;
+  // Dónde se usó ("2 gastos fijos"); null si nunca se usó y se puede eliminar.
+  uso: string | null;
 };
 
 type Dialogo =
   | { tipo: "formulario"; cuenta: CuentaFila | null }
-  | { tipo: "desactivar" | "reactivar"; cuenta: CuentaFila }
+  | { tipo: "desactivar" | "reactivar" | "eliminar" | "no-eliminable"; cuenta: CuentaFila }
   | null;
 
 export function PanelCuentas({
@@ -48,6 +51,17 @@ export function PanelCuentas({
     setDialogo(null);
     setErrorConfirmar(undefined);
   };
+
+  const borrar = (cuenta: CuentaFila) =>
+    iniciar(async () => {
+      const r = await eliminar(cuenta.id);
+      if (r.error) {
+        setErrorConfirmar(r.error);
+        return;
+      }
+      cerrar();
+      avisar(r.ok ?? "Listo.");
+    });
 
   const cambiar = (cuenta: CuentaFila, activa: boolean) =>
     iniciar(async () => {
@@ -112,6 +126,13 @@ export function PanelCuentas({
                       Reactivar
                     </Boton>
                   )}
+                  <Boton
+                    variante="secundario"
+                    className="h-9 px-3.5 !text-error"
+                    onClick={() => setDialogo({ tipo: c.uso ? "no-eliminable" : "eliminar", cuenta: c })}
+                  >
+                    Eliminar
+                  </Boton>
                 </div>
               ),
           },
@@ -166,6 +187,41 @@ export function PanelCuentas({
       >
         <p>Volverá a aparecer para movimientos nuevos. Su historial no cambia.</p>
       </ConfirmarAccion>
+
+      <ConfirmarAccion
+        abierto={dialogo?.tipo === "eliminar"}
+        titulo={dialogo?.tipo === "eliminar" ? `¿Eliminar “${dialogo.cuenta.nombre}”?` : ""}
+        textoConfirmar="Eliminar cuenta"
+        pendiente={pendiente}
+        error={errorConfirmar}
+        onCancelar={cerrar}
+        onConfirmar={() => dialogo?.tipo === "eliminar" && borrar(dialogo.cuenta)}
+      >
+        <p>
+          Se borrará para siempre. Como nunca se usó, no se pierde ningún historial, pero no se puede deshacer.
+        </p>
+      </ConfirmarAccion>
+
+      <NoSePuedeEliminar
+        abierto={dialogo?.tipo === "no-eliminable"}
+        titulo="No se puede eliminar"
+        onCerrar={cerrar}
+        alternativa={
+          dialogo?.tipo === "no-eliminable" && dialogo.cuenta.activa
+            ? { texto: "Desactivar cuenta", onClick: () => setDialogo({ tipo: "desactivar", cuenta: dialogo.cuenta }) }
+            : undefined
+        }
+      >
+        {dialogo?.tipo === "no-eliminable" ? (
+          <p>
+            “{dialogo.cuenta.nombre}” ya se usó ({dialogo.cuenta.uso}). Si la eliminas, ese historial quedaría sin
+            cuenta.{" "}
+            {dialogo.cuenta.activa
+              ? "Lo que sí puedes hacer es desactivarla: ya no aparecerá para movimientos nuevos y podrás reactivarla."
+              : "Ya está desactivada, y puedes reactivarla cuando quieras."}
+          </p>
+        ) : null}
+      </NoSePuedeEliminar>
     </div>
   );
 }

@@ -25,10 +25,12 @@ async function Contenido() {
     imagenes.find((i) => i.tipo === tipo)?.actualizadoEn.getTime() ?? null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Tarjeta>
-        <h2 className="mb-1 text-lg font-bold">Datos de la empresa</h2>
-        <p className="mb-5 text-sm text-texto-suave">
+    // Escritorio: datos a la izquierda (2/3) y logo y firma a la derecha (1/3),
+    // para verlo todo sin desplazarte. Celular: una tarjeta debajo de la otra.
+    <div className="grid items-start gap-6 lg:grid-cols-3">
+      <Tarjeta className="lg:col-span-2">
+        <h2 className="text-lg font-bold">Datos de la empresa</h2>
+        <p className="mt-0.5 mb-4 text-sm text-texto-suave">
           Salen en el encabezado y el pie de tus cotizaciones en PDF.
         </p>
         <FormularioEmpresa
@@ -43,24 +45,22 @@ async function Contenido() {
         />
       </Tarjeta>
 
-      <Tarjeta>
-        <h2 className="mb-5 text-lg font-bold">Logo y firma</h2>
-        <div className="grid gap-8 md:grid-cols-2">
-          <PanelImagen
-            tipo="logo"
-            titulo="Logo"
-            ayuda="PNG o JPG, máximo 1 MB. Sale en la parte superior del PDF."
-            version={version("logo")}
-            soloLectura={soloLectura}
-          />
-          <PanelImagen
-            tipo="firma"
-            titulo="Firma"
-            ayuda="PNG o JPG, máximo 1 MB. Sale al final de la cotización."
-            version={version("firma")}
-            soloLectura={soloLectura}
-          />
-        </div>
+      <Tarjeta className="flex flex-col gap-5">
+        <h2 className="text-lg font-bold">Logo y firma</h2>
+        <PanelImagen
+          tipo="logo"
+          titulo="Logo"
+          ayuda="PNG o JPG, máximo 1 MB. Va arriba del PDF."
+          version={version("logo")}
+          soloLectura={soloLectura}
+        />
+        <PanelImagen
+          tipo="firma"
+          titulo="Firma"
+          ayuda="PNG o JPG, máximo 1 MB. Va al final del PDF."
+          version={version("firma")}
+          soloLectura={soloLectura}
+        />
       </Tarjeta>
     </div>
   );

@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { PrismaClient } from "@/app/generated/prisma/client";
 import { leerMonto } from "@/lib/dinero";
 import { leerFechaIso } from "@/lib/fechas";
-import { ErrorAjustes } from "./comun";
+import { ErrorAjustes, esErrorDeReferencia } from "./comun";
 
 const FECHA_MINIMA = new Date("2000-01-01T00:00:00.000Z");
 
@@ -29,7 +29,11 @@ export const cuentaSchema = z.object({
 export type DatosCuenta = z.output<typeof cuentaSchema>;
 
 export async function listarCuentas(db: PrismaClient) {
-  return db.cuenta.findMany({ orderBy: [{ activa: "desc" }, { id: "asc" }] });
+  return db.cuenta.findMany({
+    orderBy: [{ activa: "desc" }, { id: "asc" }],
+    // Cuántas veces se usó: decide si se puede eliminar o solo desactivar.
+    include: { _count: { select: { gastosFijos: true } } },
+  });
 }
 
 export async function obtenerCuenta(db: PrismaClient, id: number) {
@@ -63,4 +67,34 @@ export async function actualizarCuenta(db: PrismaClient, id: number, datos: Dato
 export async function cambiarEstadoCuenta(db: PrismaClient, id: number, activa: boolean) {
   if (!(await obtenerCuenta(db, id))) throw new ErrorAjustes("La cuenta no existe.");
   await db.cuenta.update({ where: { id }, data: { activa } });
+}
+
+// Cada módulo nuevo que referencie cuentas (movimientos, transferencias…) debe
+// sumar aquí su conteo y su frase.
+export function describirUsoCuenta(usos: { gastosFijos: number }): string | null {
+  const partes: string[] = [];
+  if (usos.gastosFijos > 0) {
+    partes.push(`${usos.gastosFijos} ${usos.gastosFijos === 1 ? "gasto fijo" : "gastos fijos"}`);
+  }
+  return partes.length ? partes.join(" y ") : null;
+}
+
+const MENSAJE_EN_USO = "La cuenta ya se usó, así que no se puede eliminar. Puedes desactivarla.";
+
+// Solo se elimina una cuenta que nunca se usó. Si ya tiene movimientos o
+// referencias, el historial se rompería: ahí solo se desactiva.
+export async function eliminarCuenta(db: PrismaClient, id: number) {
+  const cuenta = await db.cuenta.findUnique({
+    where: { id },
+    include: { _count: { select: { gastosFijos: true } } },
+  });
+  if (!cuenta) throw new ErrorAjustes("La cuenta no existe.");
+  if (describirUsoCuenta(cuenta._count)) throw new ErrorAjustes(MENSAJE_EN_USO);
+
+  try {
+    await db.cuenta.delete({ where: { id } });
+  } catch (error) {
+    if (esErrorDeReferencia(error)) throw new ErrorAjustes(MENSAJE_EN_USO);
+    throw error;
+  }
 }
