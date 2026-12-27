@@ -36,6 +36,7 @@ Necesitas Node.js 24 y Docker. Copia `.env.example` a `.env` antes de arrancar.
 - `npm run db:up` / `npm run db:down`: levanta o apaga PostgreSQL local (Docker)
 - `npm run db:migrar`: crea y aplica una migración en desarrollo (`prisma migrate dev`)
 - `npm run db:migrar:prod`: aplica las migraciones pendientes (`prisma migrate deploy`), también en el despliegue
+- `npm run crear-usuario`: crea el primer usuario administrador, la fila de empresa y las 3 cuentas iniciales (pide RUC, nombre y contraseña; solo corre si no hay usuarios). Corre contra la base que diga `DATABASE_URL`; para producción hay que usar la URL pública del PostgreSQL de Railway. Para correrlo sin terminal: `WARJ_RUC`, `WARJ_NOMBRE` y `WARJ_CONTRASENA`
 
 Pendientes de agregar cuando existan: seed e importación del Excel.
 
