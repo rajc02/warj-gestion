@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 function IconoOjo({ tachado }: { tachado: boolean }) {
   return (
@@ -68,6 +68,46 @@ export function Campo({
           </button>
         ) : null}
       </div>
+      {error ? (
+        <p id={idMensaje} className="mt-1.5 text-[13px] font-medium text-error">
+          {error}
+        </p>
+      ) : ayuda ? (
+        <p id={idMensaje} className="mt-1.5 text-[13px] text-texto-suave">
+          {ayuda}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function AreaTexto({
+  etiqueta,
+  error,
+  ayuda,
+  className = "",
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  etiqueta: string;
+  error?: string;
+  ayuda?: string;
+}) {
+  const id = useId();
+  const idMensaje = `${id}-mensaje`;
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+        {etiqueta}
+      </label>
+      <textarea
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || ayuda ? idMensaje : undefined}
+        className={`min-h-28 w-full rounded-xl border bg-tarjeta px-3.5 py-3 text-sm outline-none focus:border-primario focus:ring-2 focus:ring-primario-suave ${
+          error ? "border-error" : "border-borde"
+        }`}
+        {...props}
+      />
       {error ? (
         <p id={idMensaje} className="mt-1.5 text-[13px] font-medium text-error">
           {error}
