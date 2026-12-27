@@ -3,6 +3,7 @@ import { salir } from "@/app/acciones-sesion";
 import { Boton } from "@/components/ui/boton";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { exigirSesion } from "@/lib/sesion";
+import { nombrePropio } from "@/lib/texto";
 
 // Página provisional: el paso 8 la reemplaza con el menú lateral y el Inicio.
 // La sesión se lee dentro de un <Suspense> junto al dato, no en un layout:
@@ -23,7 +24,7 @@ async function Saludo() {
   const usuario = await exigirSesion();
   return (
     <>
-      <h1 className="text-2xl font-bold">Hola, {usuario.nombre}</h1>
+      <h1 className="text-2xl font-bold">Hola, {nombrePropio(usuario.nombre)}</h1>
       <p className="mt-1 text-texto-suave">Entraste con el RUC {usuario.rucLogin}.</p>
       <form action={salir} className="mt-6">
         <Boton type="submit" variante="secundario">
