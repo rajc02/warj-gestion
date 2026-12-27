@@ -1,9 +1,11 @@
 import { z } from "zod";
 import type { PrismaClient, TipoImagen } from "@/app/generated/prisma/client";
 import { rucSchema } from "@/lib/ruc";
+import { validarImagen } from "@/lib/imagen";
 import { ErrorAjustes } from "./comun";
 
-export const MAX_IMAGEN_BYTES = 1024 * 1024; // 1 MB
+// Se reexportan para quien ya los importaba desde aquí.
+export { MAX_IMAGEN_BYTES, detectarTipoImagen } from "@/lib/imagen";
 
 export const empresaSchema = z.object({
   ruc: rucSchema,
@@ -30,24 +32,10 @@ export async function guardarEmpresa(db: PrismaClient, entrada: unknown): Promis
   return datos;
 }
 
-const FIRMA_PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const FIRMA_JPEG = [0xff, 0xd8, 0xff];
-
-const empieza = (bytes: Uint8Array, firma: number[]) => firma.every((b, i) => bytes[i] === b);
-
-// El tipo se deduce del contenido, no del nombre ni del tipo que declara el
-// navegador: un archivo renombrado a .png no pasa.
-export function detectarTipoImagen(bytes: Uint8Array): "image/png" | "image/jpeg" | null {
-  if (empieza(bytes, FIRMA_PNG)) return "image/png";
-  if (empieza(bytes, FIRMA_JPEG)) return "image/jpeg";
-  return null;
-}
-
 export async function guardarImagen(db: PrismaClient, tipo: TipoImagen, bytes: Uint8Array) {
-  if (bytes.byteLength === 0) throw new ErrorAjustes("Elige una imagen.");
-  if (bytes.byteLength > MAX_IMAGEN_BYTES) throw new ErrorAjustes("La imagen pesa más de 1 MB.");
-  const mime = detectarTipoImagen(bytes);
-  if (!mime) throw new ErrorAjustes("Solo se aceptan imágenes PNG o JPG.");
+  const validada = validarImagen(bytes.byteLength, bytes);
+  if (!validada.ok) throw new ErrorAjustes(validada.mensaje);
+  const { mime } = validada;
 
   const contenido = Uint8Array.from(bytes);
   await db.empresaImagen.upsert({

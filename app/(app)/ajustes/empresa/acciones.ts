@@ -27,7 +27,11 @@ export async function guardarDatosEmpresa(_: EstadoForm, formData: FormData): Pr
   return { ok: "Datos de la empresa guardados." };
 }
 
-const NOMBRE_IMAGEN = { logo: "Logo", firma: "Firma" } as const;
+// Con su género, para que los avisos suenen bien: "Firma actualizada".
+const NOMBRE_IMAGEN = {
+  logo: { actualizado: "Logo actualizado.", quitado: "Logo quitado." },
+  firma: { actualizado: "Firma actualizada.", quitado: "Firma quitada." },
+} as const;
 
 function tipoImagen(formData: FormData): keyof typeof NOMBRE_IMAGEN | null {
   const tipo = texto(formData, "tipo");
@@ -49,7 +53,7 @@ export async function subirImagen(_: EstadoForm, formData: FormData): Promise<Es
     throw error;
   }
   revalidatePath("/ajustes/empresa");
-  return { ok: `${NOMBRE_IMAGEN[tipo]} actualizado.` };
+  return { ok: NOMBRE_IMAGEN[tipo].actualizado };
 }
 
 export async function quitarImagen(_: EstadoForm, formData: FormData): Promise<EstadoForm> {
@@ -61,5 +65,5 @@ export async function quitarImagen(_: EstadoForm, formData: FormData): Promise<E
 
   await eliminarImagen(db, tipo);
   revalidatePath("/ajustes/empresa");
-  return { ok: `${NOMBRE_IMAGEN[tipo]} quitado.` };
+  return { ok: NOMBRE_IMAGEN[tipo].quitado };
 }

@@ -1,10 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useAviso } from "@/components/ui/aviso";
-import { Boton } from "@/components/ui/boton";
-import { AreaTexto, Campo } from "@/components/ui/campo";
-import type { EstadoForm } from "@/lib/ajustes/comun";
+import { FichaEditable, type CampoFicha } from "@/components/ui/ficha-editable";
+import { empresaSchema } from "@/lib/ajustes/empresa";
 import { guardarDatosEmpresa } from "./acciones";
 
 type Datos = {
@@ -15,43 +12,34 @@ type Datos = {
   cuentasTextoPdf: string;
 };
 
+const CAMPOS: readonly CampoFicha[] = [
+  { nombre: "razonSocial", etiqueta: "Razón social" },
+  { nombre: "ruc", etiqueta: "RUC", inputMode: "numeric" },
+  { nombre: "direccion", etiqueta: "Dirección" },
+  { nombre: "telefono", etiqueta: "Teléfonos" },
+  {
+    nombre: "cuentasTextoPdf",
+    etiqueta: "Cuentas bancarias del PDF",
+    tipo: "area",
+    ayuda: "Una cuenta por línea. Sale tal cual al pie de la cotización.",
+  },
+];
+
+// Las mismas reglas del servidor, para saber si hay algo que confirmar o si
+// conviene enviar ya y mostrar los errores.
+const normalizar = (v: Record<string, string>) => {
+  const r = empresaSchema.safeParse(v);
+  return r.success ? r.data : null;
+};
+
 export function FormularioEmpresa({ datos, soloLectura }: { datos: Datos; soloLectura: boolean }) {
-  const [estado, accion, pendiente] = useActionState<EstadoForm, FormData>(guardarDatosEmpresa, {});
-  const avisar = useAviso();
-  const e = estado.errores ?? {};
-
-  useEffect(() => {
-    if (estado.ok) avisar(estado.ok);
-    if (estado.error) avisar(estado.error, "error");
-  }, [estado, avisar]);
-  const v: Datos = { ...datos, ...estado.valores };
-  const bloqueado = { disabled: soloLectura };
-
   return (
-    <form action={accion} className="flex flex-col gap-3.5" noValidate>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Campo etiqueta="Razón social" name="razonSocial" defaultValue={v.razonSocial} error={e.razonSocial} required {...bloqueado} />
-        <Campo etiqueta="RUC" name="ruc" inputMode="numeric" defaultValue={v.ruc} error={e.ruc} required {...bloqueado} />
-        <Campo etiqueta="Dirección" name="direccion" defaultValue={v.direccion} error={e.direccion} {...bloqueado} />
-        <Campo etiqueta="Teléfonos" name="telefono" defaultValue={v.telefono} error={e.telefono} {...bloqueado} />
-        <AreaTexto
-          etiqueta="Cuentas bancarias del PDF"
-          name="cuentasTextoPdf"
-          defaultValue={v.cuentasTextoPdf}
-          error={e.cuentasTextoPdf}
-          rows={3}
-          ayuda="Una cuenta por línea. Sale tal cual al pie de la cotización."
-          className="md:col-span-2"
-          {...bloqueado}
-        />
-      </div>
-      {soloLectura ? null : (
-        <div>
-          <Boton type="submit" disabled={pendiente}>
-            {pendiente ? "Guardando…" : "Guardar cambios"}
-          </Boton>
-        </div>
-      )}
-    </form>
+    <FichaEditable
+      campos={CAMPOS}
+      valores={datos}
+      accion={guardarDatosEmpresa}
+      soloLectura={soloLectura}
+      normalizar={normalizar}
+    />
   );
 }

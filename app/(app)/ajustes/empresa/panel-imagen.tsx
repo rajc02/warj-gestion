@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useAviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
+import { ConfirmarAccion } from "@/components/ui/confirmar-accion";
+import { Modal } from "@/components/ui/modal";
 import type { EstadoForm } from "@/lib/ajustes/comun";
+import { validarImagen } from "@/lib/imagen";
 import { quitarImagen, subirImagen } from "./acciones";
 
-const MAX_BYTES = 1024 * 1024;
+type Elegida = { archivo: File; vista: string };
+
+const kb = (bytes: number) => (bytes >= 1024 * 1024 ? "1 MB" : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 export function PanelImagen({
   tipo,
@@ -23,20 +28,60 @@ export function PanelImagen({
   version: number | null;
   soloLectura: boolean;
 }) {
+  const avisar = useAviso();
   const [subida, subir, subiendo] = useActionState<EstadoForm, FormData>(subirImagen, {});
   const [quitada, quitar, quitando] = useActionState<EstadoForm, FormData>(quitarImagen, {});
-  const avisar = useAviso();
-  const formulario = useRef<HTMLFormElement>(null);
+  const [elegida, setElegida] = useState<Elegida | null>(null);
+  const [confirmandoQuitar, setConfirmandoQuitar] = useState(false);
+  const entrada = useRef<HTMLInputElement>(null);
+  const nombre = tipo === "logo" ? "logo" : "firma";
+  const el = tipo === "logo" ? "el" : "la";
+  const sinNombre = tipo === "logo" ? "sin logo" : "sin firma";
 
-  // Los resultados salen como aviso flotante: así la tarjeta no crece ni se mueve.
-  useEffect(() => {
-    if (subida.ok) avisar(subida.ok);
-    if (subida.error) avisar(subida.error, "error");
-  }, [subida, avisar]);
-  useEffect(() => {
-    if (quitada.ok) avisar(quitada.ok);
-    if (quitada.error) avisar(quitada.error, "error");
-  }, [quitada, avisar]);
+  const alResponder = useEffectEvent((r: EstadoForm, cerrar: () => void) => {
+    if (r.ok) {
+      cerrar();
+      avisar(r.ok);
+    } else if (r.error) {
+      cerrar();
+      avisar(r.error, "error");
+    }
+  });
+  useEffect(() => alResponder(subida, descartar), [subida]);
+  useEffect(() => alResponder(quitada, () => setConfirmandoQuitar(false)), [quitada]);
+
+  function descartar() {
+    setElegida((actual) => {
+      if (actual) URL.revokeObjectURL(actual.vista);
+      return null;
+    });
+  }
+
+  // Se valida antes de mostrar la vista previa, con un mensaje claro.
+  async function alElegir(archivo: File | undefined) {
+    if (!archivo) return;
+    const inicio = new Uint8Array(await archivo.slice(0, 8).arrayBuffer());
+    const r = validarImagen(archivo.size, inicio);
+    if (!r.ok) {
+      avisar(r.mensaje, "error");
+      return;
+    }
+    setElegida({ archivo, vista: URL.createObjectURL(archivo) });
+  }
+
+  function confirmarSubida() {
+    if (!elegida) return;
+    const datos = new FormData();
+    datos.set("tipo", tipo);
+    datos.set("archivo", elegida.archivo);
+    startTransition(() => subir(datos));
+  }
+
+  function confirmarQuitar() {
+    const datos = new FormData();
+    datos.set("tipo", tipo);
+    startTransition(() => quitar(datos));
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -61,40 +106,65 @@ export function PanelImagen({
 
       {soloLectura ? null : (
         <div className="flex flex-wrap items-center gap-2.5">
-          <form ref={formulario} action={subir}>
-            <input type="hidden" name="tipo" value={tipo} />
-            <label className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-borde bg-tarjeta px-4 text-sm font-bold hover:bg-fondo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primario has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
-              {subiendo ? "Subiendo…" : version ? "Reemplazar" : "Subir imagen"}
-              <input
-                type="file"
-                name="archivo"
-                accept="image/png,image/jpeg"
-                disabled={subiendo}
-                className="sr-only"
-                onChange={(e) => {
-                  const archivo = e.currentTarget.files?.[0];
-                  if (!archivo) return;
-                  // Se avisa antes de enviar; el servidor vuelve a comprobarlo.
-                  if (archivo.size > MAX_BYTES) {
-                    avisar("La imagen pesa más de 1 MB.", "error");
-                    e.currentTarget.value = "";
-                    return;
-                  }
-                  formulario.current?.requestSubmit();
-                }}
-              />
-            </label>
-          </form>
+          <input
+            ref={entrada}
+            type="file"
+            accept="image/png,image/jpeg"
+            hidden
+            aria-label={`Elegir imagen para el ${nombre}`}
+            onChange={(e) => {
+              void alElegir(e.currentTarget.files?.[0]);
+              // Así se puede volver a elegir el mismo archivo después de cancelar.
+              e.currentTarget.value = "";
+            }}
+          />
+          <Boton variante="secundario" className="h-9 px-4" onClick={() => entrada.current?.click()}>
+            {version ? "Cambiar" : "Subir imagen"}
+          </Boton>
           {version ? (
-            <form action={quitar}>
-              <input type="hidden" name="tipo" value={tipo} />
-              <Boton type="submit" variante="secundario" className="h-9 px-4" disabled={quitando}>
-                Quitar
-              </Boton>
-            </form>
+            <Boton variante="secundario" className="h-9 px-4" onClick={() => setConfirmandoQuitar(true)}>
+              Quitar
+            </Boton>
           ) : null}
         </div>
       )}
+
+      <Modal abierto={elegida !== null} titulo={`¿Usar esta imagen como ${nombre}?`} onCerrar={subiendo ? () => {} : descartar} ancho="sm">
+        {elegida ? (
+          <div className="flex flex-col gap-5">
+            <div className="flex h-44 items-center justify-center rounded-xl border border-borde bg-fondo p-3">
+              {/* Vista previa local del archivo elegido, todavía sin guardar. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={elegida.vista} alt={`Vista previa del ${nombre}`} className="max-h-full max-w-full object-contain" />
+            </div>
+            <p className="text-[13px] text-texto-suave">
+              {elegida.archivo.name} · {kb(elegida.archivo.size)}
+              {version ? ` · Reemplazará a${el === "el" ? "l" : " la"} ${nombre} actual.` : ""}
+            </p>
+            <div className="flex justify-end gap-2.5">
+              <Boton variante="secundario" onClick={descartar} disabled={subiendo}>
+                Cancelar
+              </Boton>
+              <Boton onClick={confirmarSubida} disabled={subiendo}>
+                {subiendo ? "Guardando…" : `Usar como ${nombre}`}
+              </Boton>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      <ConfirmarAccion
+        abierto={confirmandoQuitar}
+        titulo={`¿Quitar ${el} ${nombre}?`}
+        textoConfirmar={`Quitar ${nombre}`}
+        pendiente={quitando}
+        onCancelar={() => setConfirmandoQuitar(false)}
+        onConfirmar={confirmarQuitar}
+      >
+        <p>
+          Las cotizaciones nuevas saldrán {sinNombre}. Las anteriores no cambian. Puedes subir otra imagen cuando quieras.
+        </p>
+      </ConfirmarAccion>
     </div>
   );
 }
