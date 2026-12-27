@@ -11,7 +11,7 @@ const CAMPOS_NUMERO: readonly CampoFicha[] = [
     etiqueta: "Número inicial del año",
     inputMode: "numeric",
     ancho: "completo",
-    ayuda: "Solo se usa mientras el año no tiene cotizaciones.",
+    ayuda: "Es el número con que empieza este año, mientras no tenga cotizaciones. Los demás años empiezan en 001.",
   },
 ];
 

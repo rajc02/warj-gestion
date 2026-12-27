@@ -5,6 +5,7 @@ import { Tarjeta } from "@/components/ui/tarjeta";
 import { db } from "@/lib/db";
 import { mayorNumeroDelAnio, obtenerAjustesCotizacion } from "@/lib/ajustes/cotizacion";
 import { hoyEnLima } from "@/lib/instalacion";
+import { numeroInicialVigente } from "@/lib/numeracion";
 import { exigirSesion } from "@/lib/sesion";
 import { FormularioNumeracion, FormularioValores } from "./formularios-cotizacion";
 
@@ -31,7 +32,7 @@ async function Contenido() {
         <h2 className="text-lg font-bold">Numeración {anio}</h2>
         <p className="mt-0.5 mb-4 text-sm text-texto-suave">Las cotizaciones se numeran por año: 001-{anio}.</p>
         <FormularioNumeracion
-          numeroInicial={ajustes.numeroInicial}
+          numeroInicial={numeroInicialVigente(ajustes.numeroInicial, ajustes.anioInicial, anio)}
           anio={anio}
           mayorDelAnio={mayorDelAnio}
           soloLectura={soloLectura}

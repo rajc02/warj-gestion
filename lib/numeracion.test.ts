@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorDeNumeroInicial, formatearNumeroCotizacion, resumirNumeracion } from "./numeracion";
+import { errorDeNumeroInicial, formatearNumeroCotizacion, numeroInicialVigente, resumirNumeracion } from "./numeracion";
 
 describe("formatearNumeroCotizacion", () => {
   it("completa con ceros hasta 3 cifras y no recorta las más largas", () => {
@@ -48,5 +48,18 @@ describe("errorDeNumeroInicial", () => {
     expect(errorDeNumeroInicial("14", 2027, 14)).toBe("Ya existe la cotización 014-2027; el número inicial debe ser mayor");
     expect(errorDeNumeroInicial("3", 2027, 14)).toContain("014-2027");
     expect(errorDeNumeroInicial("15", 2027, 14)).toBeNull();
+  });
+});
+
+describe("numeroInicialVigente", () => {
+  it("rige solo en el año de arranque; en otro año, 001", () => {
+    expect(numeroInicialVigente(15, 2026, 2026)).toBe(15);
+    expect(numeroInicialVigente(15, 2026, 2027)).toBe(1);
+    expect(numeroInicialVigente(15, 2026, 2025)).toBe(1);
+  });
+
+  it("sin año de arranque guardado, empieza en 1 aunque haya un número", () => {
+    expect(numeroInicialVigente(15, null, 2026)).toBe(1);
+    expect(numeroInicialVigente(1, null, 2026)).toBe(1);
   });
 });

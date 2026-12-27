@@ -80,6 +80,8 @@ model Empresa {
   telefono                String @default("")
   cuentasTextoPdf         String @default("") @map("cuentas_texto_pdf")
   cotizacionNumeroInicial Int    @default(1) @map("cotizacion_numero_inicial")
+  // Año en que rige el número inicial. Cualquier otro año empieza en 001.
+  cotizacionAnioInicial   Int?   @map("cotizacion_anio_inicial")
   // Punto de partida de cada cotización nueva; en cada una se pueden cambiar.
   cotizacionEntrega       String @default("") @map("cotizacion_entrega")
   cotizacionFormaPago     String @default("") @map("cotizacion_forma_pago")

@@ -65,10 +65,21 @@ describe("guardarValoresCotizacion", () => {
 });
 
 describe("guardarNumeroInicial", () => {
-  it("sin cotizaciones en el año, lo cambia", async () => {
+  it("sin cotizaciones en el año, lo cambia y guarda el año de arranque", async () => {
     await crearEmpresa();
     expect(await guardarNumeroInicial(db, { numero: " 15 ", anio: 2027, mayorDelAnio: null })).toBe(15);
-    expect((await obtenerAjustesCotizacion(db)).numeroInicial).toBe(15);
+    expect(await obtenerAjustesCotizacion(db)).toMatchObject({ numeroInicial: 15, anioInicial: 2027 });
+  });
+
+  it("en otro año el 15 ya no rige: se ve y se compara contra 1, y guardar fija el año nuevo", async () => {
+    await crearEmpresa();
+    await guardarNumeroInicial(db, { numero: "15", anio: 2027, mayorDelAnio: null });
+    // En 2028 con cotizaciones, reenviar "1" (lo que se ve) no falla ni cambia nada.
+    expect(await guardarNumeroInicial(db, { numero: "1", anio: 2028, mayorDelAnio: 3 })).toBe(1);
+    expect(await obtenerAjustesCotizacion(db)).toMatchObject({ numeroInicial: 15, anioInicial: 2027 });
+    // En 2028 sin cotizaciones se puede elegir otro, y el año de arranque pasa a 2028.
+    await guardarNumeroInicial(db, { numero: "40", anio: 2028, mayorDelAnio: null });
+    expect(await obtenerAjustesCotizacion(db)).toMatchObject({ numeroInicial: 40, anioInicial: 2028 });
   });
 
   it("explica el error bajo el campo y no guarda", async () => {

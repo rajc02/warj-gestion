@@ -16,6 +16,16 @@ export type Numeracion = {
   vistaPrevia: string;
 };
 
+// El número inicial rige solo en el año de arranque; en cualquier otro año
+// sin cotizaciones se empieza en 001.
+export function numeroInicialVigente(
+  numeroInicial: number,
+  anioInicial: number | null,
+  anio: number,
+): number {
+  return anioInicial === anio ? numeroInicial : 1;
+}
+
 export function resumirNumeracion(entrada: {
   anio: number;
   numeroInicial: number;

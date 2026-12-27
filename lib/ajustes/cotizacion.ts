@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/app/generated/prisma/client";
-import { errorDeNumeroInicial } from "@/lib/numeracion";
+import { errorDeNumeroInicial, numeroInicialVigente } from "@/lib/numeracion";
 import { ErrorAjustes, ErrorDeCampo } from "./comun";
 import type { ValoresCotizacion } from "./cotizacion-valores";
 
@@ -9,6 +9,7 @@ export async function obtenerAjustesCotizacion(db: PrismaClient) {
   const e = await db.empresa.findFirst({
     select: {
       cotizacionNumeroInicial: true,
+      cotizacionAnioInicial: true,
       cotizacionEntrega: true,
       cotizacionFormaPago: true,
       cotizacionValidezDias: true,
@@ -17,6 +18,7 @@ export async function obtenerAjustesCotizacion(db: PrismaClient) {
   });
   return {
     numeroInicial: e?.cotizacionNumeroInicial ?? 1,
+    anioInicial: e?.cotizacionAnioInicial ?? null,
     entrega: e?.cotizacionEntrega ?? "",
     formaPago: e?.cotizacionFormaPago ?? "",
     validezDias: e?.cotizacionValidezDias ?? null,
@@ -46,7 +48,9 @@ export async function guardarNumeroInicial(
 ): Promise<number> {
   const { numero, anio, mayorDelAnio } = entrada;
   const id = await idEmpresa(db);
-  const actual = (await obtenerAjustesCotizacion(db)).numeroInicial;
+  const ajustes = await obtenerAjustesCotizacion(db);
+  // Lo que rige hoy: en un año distinto al de arranque, 1.
+  const actual = numeroInicialVigente(ajustes.numeroInicial, ajustes.anioInicial, anio);
 
   const error = errorDeNumeroInicial(numero, anio, mayorDelAnio);
   if (error && !(mayorDelAnio !== null && Number(numero) === actual)) throw new ErrorDeCampo("numeroInicial", error);
@@ -56,7 +60,8 @@ export async function guardarNumeroInicial(
     if (n === actual) return n;
     throw new ErrorDeCampo("numeroInicial", `Ya hay cotizaciones en ${anio}; el número inicial ya no se puede cambiar.`);
   }
-  await db.empresa.update({ where: { id }, data: { cotizacionNumeroInicial: n } });
+  // El número se guarda junto con el año al que corresponde.
+  await db.empresa.update({ where: { id }, data: { cotizacionNumeroInicial: n, cotizacionAnioInicial: anio } });
   return n;
 }
 
