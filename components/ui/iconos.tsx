@@ -1,7 +1,7 @@
 import type { NombreIcono } from "@/lib/navegacion";
 
 // Trazos del diseño aprobado (viewBox 24, línea de 2 px).
-const TRAZOS: Record<NombreIcono | "buscar" | "menu" | "cerrar" | "izquierda" | "derecha", string[]> = {
+const TRAZOS: Record<NombreIcono | "buscar" | "menu" | "cerrar" | "izquierda" | "derecha" | "abajo" | "check" | "calendario", string[]> = {
   inicio: ["M3 11l9-7 9 7", "M5 10v10h14V10"],
   cotizaciones: ["M14 3H6v18h12V7z", "M14 3v4h4M9 13h6M9 17h6"],
   proyectos: ["M3 7h7l2 2h9v10H3z"],
@@ -16,6 +16,9 @@ const TRAZOS: Record<NombreIcono | "buscar" | "menu" | "cerrar" | "izquierda" | 
   cerrar: ["M6 6l12 12M18 6L6 18"],
   izquierda: ["M15 6l-6 6 6 6"],
   derecha: ["M9 6l6 6-6 6"],
+  abajo: ["M6 9l6 6 6-6"],
+  check: ["M5 12.5l4.5 4.5L19 7.5"],
+  calendario: ["M4 6h16v14H4z", "M4 10h16M8 3v4M16 3v4"],
 };
 
 export type IconoNombre = keyof typeof TRAZOS;

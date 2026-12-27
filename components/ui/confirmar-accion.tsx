@@ -11,6 +11,7 @@ export function ConfirmarAccion({
   titulo,
   children,
   textoConfirmar,
+  tono = "peligro",
   pendiente = false,
   error,
   onConfirmar,
@@ -20,6 +21,8 @@ export function ConfirmarAccion({
   titulo: string;
   children: ReactNode;
   textoConfirmar: string;
+  // "peligro" (rojo) quita algo de uso; "primario" lo devuelve.
+  tono?: "peligro" | "primario";
   pendiente?: boolean;
   error?: string;
   onConfirmar: () => void;
@@ -38,7 +41,7 @@ export function ConfirmarAccion({
           <Boton variante="secundario" onClick={onCancelar} disabled={pendiente}>
             Cancelar
           </Boton>
-          <Boton variante="peligro" onClick={onConfirmar} disabled={pendiente}>
+          <Boton variante={tono} onClick={onConfirmar} disabled={pendiente}>
             {pendiente ? "Un momento…" : textoConfirmar}
           </Boton>
         </div>

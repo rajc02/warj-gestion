@@ -82,10 +82,12 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 - Patrón de las pantallas de lista (Cuentas es el modelo; aplícalo en Ajustes y en los módulos siguientes):
   - La pantalla muestra solo la tabla, con un botón "+ Nueva …" arriba a la derecha.
   - Crear y Editar abren el mismo formulario en un `Modal` (vacío al crear, con datos al editar, con título distinto), con Guardar y Cancelar. Nunca llevan a un formulario fijo en la página.
-  - Desactivar pide confirmación con `ConfirmarAccion`: explica qué pasa (ya no aparece en movimientos nuevos, el historial se conserva, se puede reactivar) y tiene botón rojo. Reactivar no pide confirmación.
-  - La fila inactiva se ve en gris con chip "Inactiva" y su botón pasa a "Reactivar". Las inactivas se ocultan y se ven con el filtro "Mostrar inactivas".
+  - Crear solo muestra el aviso. Guardar una edición abre antes `ConfirmarCambios` con lo que cambió (antes → después); si no cambió nada, avisa "No hiciste cambios." y cierra. Si lo escrito no es válido, se envía igual y el servidor explica cada error. La comparación vive en una función pura con pruebas (ver `lib/ajustes/cuentas-cambios.ts`).
+  - Desactivar y Reactivar piden confirmación con `ConfirmarAccion`: explica qué pasa (ya no aparece en movimientos nuevos, el historial se conserva, se puede reactivar). Desactivar usa botón rojo (`tono="peligro"`); Reactivar, botón primario (`tono="primario"`).
+  - La fila inactiva se ve en gris con chip "Inactiva" y su botón pasa a "Reactivar". Las inactivas se ocultan y se ven con el `Interruptor` "Mostrar inactivas".
   - Cada acción (crear, guardar, desactivar, reactivar) muestra un aviso corto con `useAviso()`. Los errores de validación van dentro del modal, debajo de cada campo.
-  - Componentes: `Modal`, `ConfirmarAccion` y `AvisosProvider`/`useAviso` en `components/ui/`. El botón rojo es `Boton variante="peligro"`.
+  - Componentes en `components/ui/`: `Modal`, `ConfirmarAccion`, `ConfirmarCambios`, `AvisosProvider`/`useAviso`, `Interruptor`, `Selector` (lista desplegable) y `SelectorFecha` (calendario en español, semana desde el lunes, botón "Hoy"). El botón rojo es `Boton variante="peligro"`.
+  - No uses controles nativos del navegador (`<select>`, `<input type="date">`, casillas para activar o desactivar, `<dialog>`): usa esos componentes. Están hechos con Radix UI (modal, lista, interruptor, popover) y react-day-picker, que funcionan con teclado. Se envían en el formulario como cualquier campo (`name`).
 - La interfaz debe funcionar bien en una computadora de escritorio. En el celular debe poder usarse, aunque no sea perfecta.
 - Si algo del documento base es ambiguo, pregunta antes de asumir.
 - Antes de dar por terminada una tarea, corre las pruebas, el lint y el build, y revisa la pantalla en el navegador.

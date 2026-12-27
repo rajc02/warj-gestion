@@ -5,6 +5,7 @@ import { useAviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { ChipEstado } from "@/components/ui/chip-estado";
 import { ConfirmarAccion } from "@/components/ui/confirmar-accion";
+import { Interruptor } from "@/components/ui/interruptor";
 import { Modal } from "@/components/ui/modal";
 import { Tabla } from "@/components/ui/tabla";
 import { formatearSoles } from "@/lib/dinero";
@@ -21,7 +22,10 @@ export type CuentaFila = {
   activa: boolean;
 };
 
-type Dialogo = { tipo: "formulario"; cuenta: CuentaFila | null } | { tipo: "desactivar"; cuenta: CuentaFila } | null;
+type Dialogo =
+  | { tipo: "formulario"; cuenta: CuentaFila | null }
+  | { tipo: "desactivar" | "reactivar"; cuenta: CuentaFila }
+  | null;
 
 export function PanelCuentas({
   cuentas,
@@ -49,9 +53,7 @@ export function PanelCuentas({
     iniciar(async () => {
       const r = await cambiarEstado(cuenta.id, activa);
       if (r.error) {
-        // Al reactivar no hay modal abierto: el error sale como aviso.
-        if (activa) avisar(r.error, "error");
-        else setErrorConfirmar(r.error);
+        setErrorConfirmar(r.error);
         return;
       }
       cerrar();
@@ -63,15 +65,7 @@ export function PanelCuentas({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-texto-suave">
-          <input
-            type="checkbox"
-            checked={verInactivas}
-            onChange={(e) => setVerInactivas(e.target.checked)}
-            className="size-4 accent-primario"
-          />
-          Mostrar inactivas{inactivas ? ` (${inactivas})` : ""}
-        </label>
+        <Interruptor etiqueta={`Mostrar inactivas${inactivas ? ` (${inactivas})` : ""}`} activado={verInactivas} onCambio={setVerInactivas} />
         {soloLectura ? null : <Boton onClick={() => setDialogo({ tipo: "formulario", cuenta: null })}>+ Nueva cuenta</Boton>}
       </div>
 
@@ -114,7 +108,7 @@ export function PanelCuentas({
                       Desactivar
                     </Boton>
                   ) : (
-                    <Boton variante="secundario" className="h-9 px-3.5" disabled={pendiente} onClick={() => cambiar(c, true)}>
+                    <Boton variante="secundario" className="h-9 px-3.5" onClick={() => setDialogo({ tipo: "reactivar", cuenta: c })}>
                       Reactivar
                     </Boton>
                   )}
@@ -137,6 +131,10 @@ export function PanelCuentas({
               cerrar();
               avisar(mensaje);
             }}
+            onSinCambios={() => {
+              cerrar();
+              avisar("No hiciste cambios.");
+            }}
             onCancelar={cerrar}
           />
         ) : null}
@@ -154,6 +152,19 @@ export function PanelCuentas({
         <p>
           Ya no aparecerá para movimientos nuevos. Su historial se conserva y puedes reactivarla cuando quieras.
         </p>
+      </ConfirmarAccion>
+
+      <ConfirmarAccion
+        abierto={dialogo?.tipo === "reactivar"}
+        titulo={dialogo?.tipo === "reactivar" ? `¿Reactivar “${dialogo.cuenta.nombre}”?` : ""}
+        textoConfirmar="Reactivar cuenta"
+        tono="primario"
+        pendiente={pendiente}
+        error={errorConfirmar}
+        onCancelar={cerrar}
+        onConfirmar={() => dialogo?.tipo === "reactivar" && cambiar(dialogo.cuenta, true)}
+      >
+        <p>Volverá a aparecer para movimientos nuevos. Su historial no cambia.</p>
       </ConfirmarAccion>
     </div>
   );

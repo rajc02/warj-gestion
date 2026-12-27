@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
 import { Icono } from "./iconos";
 
-// Usa <dialog> nativo: el navegador atrapa el foco, bloquea el fondo y cierra con
-// Escape. El contenido solo existe mientras está abierto, así cada vez que se abre
-// los formularios empiezan limpios.
+// Radix se encarga del foco atrapado, Escape, el fondo bloqueado y de apilar bien
+// otros modales, desplegables y calendarios abiertos encima. El contenido solo
+// existe mientras está abierto, así cada vez que se abre los formularios empiezan
+// limpios.
 export function Modal({
   abierto,
   titulo,
@@ -19,44 +21,28 @@ export function Modal({
   children: ReactNode;
   ancho?: "sm" | "md";
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const idTitulo = useId();
-
-  useEffect(() => {
-    const dialogo = ref.current;
-    if (abierto && dialogo && !dialogo.open) dialogo.showModal();
-    if (!abierto && dialogo?.open) dialogo.close();
-  }, [abierto]);
-
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={idTitulo}
-      onClose={onCerrar}
-      // Un clic en el fondo oscuro llega al propio <dialog>, no a su contenido.
-      onClick={(e) => e.target === ref.current && onCerrar()}
-      className={`m-auto w-[calc(100%-2rem)] rounded-2xl border border-borde bg-tarjeta p-0 text-texto shadow-xl backdrop:bg-black/40 ${
-        ancho === "sm" ? "max-w-md" : "max-w-xl"
-      }`}
-    >
-      {abierto ? (
-        <div className="p-6">
+    <Dialog.Root open={abierto} onOpenChange={(open) => !open && onCerrar()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className={`fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-borde bg-tarjeta p-6 text-texto shadow-xl ${
+            ancho === "sm" ? "max-w-md" : "max-w-xl"
+          }`}
+        >
           <div className="mb-5 flex items-start justify-between gap-4">
-            <h2 id={idTitulo} className="text-lg font-bold">
-              {titulo}
-            </h2>
-            <button
-              type="button"
-              onClick={onCerrar}
+            <Dialog.Title className="text-lg font-bold">{titulo}</Dialog.Title>
+            <Dialog.Close
               aria-label="Cerrar"
               className="-mt-1 -mr-2 rounded-lg p-2 text-texto-suave hover:bg-fondo focus-visible:outline-2 focus-visible:outline-primario"
             >
               <Icono nombre="cerrar" />
-            </button>
+            </Dialog.Close>
           </div>
           {children}
-        </div>
-      ) : null}
-    </dialog>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
