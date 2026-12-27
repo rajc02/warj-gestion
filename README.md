@@ -19,7 +19,9 @@ La configuración vive en el panel de Railway (servicio de la app → Settings),
 | Build Command | `npm run build` |
 | Pre-deploy Command | `npm run db:migrar:prod` (`prisma migrate deploy`) |
 | Start Command | `npm start` |
-| Healthcheck Path | `/` |
+| Healthcheck Path | `/salud` |
+
+`/salud` es pública (sin sesión y fuera del proxy): responde 200 con `{"estado":"ok"}` si la base contesta y 503 con `{"estado":"error"}` si no, sin exponer datos. No uses `/` ni otra página: redirigen a `/login` (307) y Railway solo acepta 200.
 
 Variables del servicio: `DATABASE_URL` (referencia `${{Postgres.DATABASE_URL}}`) y `SESSION_SECRET` (propio de producción, mínimo 32 caracteres). Falta cualquiera de las dos y la app no arranca.
 

@@ -12,5 +12,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // /salud queda fuera: el healthcheck no tiene sesión y no debe redirigir.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|salud$).*)"],
 };
