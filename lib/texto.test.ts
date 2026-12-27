@@ -25,6 +25,25 @@ describe("nombrePropio", () => {
     expect(nombrePropio("  jorge   rojas  ")).toBe("Jorge Rojas");
   });
 
+  it("deja en minúscula de, del, la, las, los e y", () => {
+    expect(nombrePropio("juan DE LA cruz")).toBe("Juan de la Cruz");
+    expect(nombrePropio("MARÍA DEL CARMEN")).toBe("María del Carmen");
+    expect(nombrePropio("ana de las mercedes")).toBe("Ana de las Mercedes");
+    expect(nombrePropio("pedro de los santos")).toBe("Pedro de los Santos");
+    expect(nombrePropio("rojas y asociados")).toBe("Rojas y Asociados");
+  });
+
+  it("capitaliza la partícula si es la primera palabra", () => {
+    expect(nombrePropio("de la cruz juan")).toBe("De la Cruz Juan");
+    expect(nombrePropio("DEL CASTILLO")).toBe("Del Castillo");
+    expect(nombrePropio("y")).toBe("Y");
+  });
+
+  it("no toca palabras que solo contienen una partícula", () => {
+    expect(nombrePropio("delia lara")).toBe("Delia Lara");
+    expect(nombrePropio("lazo yañez")).toBe("Lazo Yañez");
+  });
+
   it("no falla con un texto vacío", () => {
     expect(nombrePropio("")).toBe("");
     expect(nombrePropio("   ")).toBe("");
