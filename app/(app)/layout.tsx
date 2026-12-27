@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AvisosProvider } from "@/components/ui/aviso";
 import { MenuLateral } from "@/components/ui/menu-lateral";
 import { PieUsuario, PieUsuarioCargando } from "./pie-usuario";
 
@@ -6,6 +7,7 @@ import { PieUsuario, PieUsuarioCargando } from "./pie-usuario";
 // página que lea datos: un layout no se vuelve a ejecutar al navegar.
 export default function LayoutApp({ children }: { children: ReactNode }) {
   return (
+    <AvisosProvider>
     <div className="flex min-h-screen flex-1 flex-col md:flex-row">
       <MenuLateral
         pie={
@@ -18,5 +20,6 @@ export default function LayoutApp({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-[1400px] flex-col gap-6">{children}</div>
       </main>
     </div>
+    </AvisosProvider>
   );
 }

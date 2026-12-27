@@ -33,15 +33,20 @@ export async function guardarCuenta(_: EstadoForm, formData: FormData): Promise<
     throw error;
   }
   revalidatePath("/ajustes/cuentas");
-  return { ok: id ? "Cuenta actualizada." : "Cuenta creada." };
+  return { ok: id ? "Cuenta guardada." : "Cuenta creada." };
 }
 
-export async function alternarCuenta(formData: FormData): Promise<void> {
+export async function cambiarEstado(id: number, activa: boolean): Promise<EstadoForm> {
   const usuario = await exigirSesion();
-  if (usuario.rol !== "admin") throw new ErrorAjustes(SOLO_LECTURA);
+  if (usuario.rol !== "admin") return { error: SOLO_LECTURA };
+  if (!Number.isInteger(id) || typeof activa !== "boolean") return { error: "La cuenta no existe." };
 
-  const id = Number(texto(formData, "id"));
-  if (!Number.isInteger(id)) return;
-  await cambiarEstadoCuenta(db, id, texto(formData, "activa") === "true");
+  try {
+    await cambiarEstadoCuenta(db, id, activa);
+  } catch (error) {
+    if (error instanceof ErrorAjustes) return { error: error.message };
+    throw error;
+  }
   revalidatePath("/ajustes/cuentas");
+  return { ok: activa ? "Cuenta reactivada." : "Cuenta desactivada." };
 }

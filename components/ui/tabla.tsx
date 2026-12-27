@@ -12,11 +12,13 @@ export function Tabla<T>({
   filas,
   claveFila,
   vacio = "No hay nada para mostrar.",
+  claseFila,
 }: {
   columnas: readonly Columna<T>[];
   filas: readonly T[];
   claveFila: (fila: T) => string | number;
   vacio?: string;
+  claseFila?: (fila: T) => string;
 }) {
   return (
     // En el celular la tabla se desplaza hacia el costado en vez de romper el diseño.
@@ -46,7 +48,7 @@ export function Tabla<T>({
             </tr>
           ) : (
             filas.map((fila) => (
-              <tr key={claveFila(fila)} className="border-b border-borde last:border-0 hover:bg-[#f8f9fb]">
+              <tr key={claveFila(fila)} className={`border-b border-borde last:border-0 hover:bg-[#f8f9fb] ${claseFila?.(fila) ?? ""}`}>
                 {columnas.map((c) => (
                   <td
                     key={c.clave}

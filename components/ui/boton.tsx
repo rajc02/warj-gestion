@@ -1,9 +1,11 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variante = "primario" | "secundario";
+type Variante = "primario" | "secundario" | "peligro";
 
 const ESTILOS: Record<Variante, string> = {
   primario: "bg-primario text-white hover:bg-[#1e44b0]",
+  // Solo para acciones que quitan algo de uso (desactivar, quitar).
+  peligro: "bg-error text-white hover:bg-[#a52f2f]",
   secundario: "border border-borde bg-tarjeta text-texto hover:bg-fondo",
 };
 
