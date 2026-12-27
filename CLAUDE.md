@@ -31,7 +31,7 @@ Necesitas Node.js 24 y Docker. Copia `.env.example` a `.env` antes de arrancar.
 
 - `npm run dev`: servidor de desarrollo en http://localhost:3000
 - `npm run build` / `npm start`: compilar y correr en modo producción
-- `npm test`: pruebas unitarias (Vitest); `npm run test:watch` las repite al guardar
+- `npm test`: pruebas unitarias y de integración (Vitest); `npm run test:watch` las repite al guardar. Las de integración (`*.integracion.test.ts`) usan la base `warj_gestion_test`, que se crea sola; necesitan `npm run db:up`
 - `npm run lint` y `npm run typecheck`: ESLint y TypeScript sin compilar
 - `npm run db:up` / `npm run db:down`: levanta o apaga PostgreSQL local (Docker)
 - `npm run db:migrar`: crea y aplica una migración en desarrollo (`prisma migrate dev`)
