@@ -21,3 +21,10 @@ export function nombrePropio(texto: string): string {
     })
     .join(" ");
 }
+
+// Los navegadores envían los saltos de línea de un <textarea> como "\r\n". Se
+// guardan y se comparan siempre como "\n", para que un texto sin cambios no
+// parezca modificado.
+export function normalizarSaltos(texto: string): string {
+  return texto.replace(/\r\n?/g, "\n");
+}

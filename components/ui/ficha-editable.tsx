@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import type { EstadoForm } from "@/lib/ajustes/comun";
 import { cambiosEntre, type Cambio } from "@/lib/cambios";
+import { normalizarSaltos } from "@/lib/texto";
 import { useAviso } from "./aviso";
 import { Boton } from "./boton";
 import { AreaTexto, Campo } from "./campo";
@@ -34,7 +35,7 @@ type Props = {
   normalizar?: (valores: Valores) => Valores | null;
 };
 
-const recortar = (v: Valores): Valores => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()]));
+const recortar = (v: Valores): Valores => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, normalizarSaltos(x).trim()]));
 
 function leer(datos: FormData, campos: readonly CampoFicha[]): Valores {
   return Object.fromEntries(campos.map((c) => [c.nombre, String(datos.get(c.nombre) ?? "")]));

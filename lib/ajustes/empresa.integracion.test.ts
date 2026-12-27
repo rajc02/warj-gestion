@@ -61,6 +61,11 @@ describe("guardarEmpresa", () => {
     expect(await obtenerEmpresa(db)).toMatchObject({ direccion: "", telefono: "", cuentasTextoPdf: "" });
   });
 
+  it("guarda los saltos de línea del navegador (\\r\\n) como \\n", async () => {
+    await guardarEmpresa(db, { ...DATOS, cuentasTextoPdf: "A\r\nB" });
+    expect((await obtenerEmpresa(db))?.cuentasTextoPdf).toBe("A\nB");
+  });
+
   it("respeta los saltos de línea del texto de cuentas", async () => {
     await guardarEmpresa(db, DATOS);
     expect((await obtenerEmpresa(db))?.cuentasTextoPdf.split("\n")).toHaveLength(2);

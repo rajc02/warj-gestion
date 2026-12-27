@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { PrismaClient, TipoImagen } from "@/app/generated/prisma/client";
 import { rucSchema } from "@/lib/ruc";
+import { normalizarSaltos } from "@/lib/texto";
 import { validarImagen } from "@/lib/imagen";
 import { ErrorAjustes } from "./comun";
 
@@ -12,7 +13,7 @@ export const empresaSchema = z.object({
   razonSocial: z.string().trim().min(1, "Escribe la razón social").max(200, "Máximo 200 caracteres"),
   direccion: z.string().trim().max(300, "Máximo 300 caracteres"),
   telefono: z.string().trim().max(100, "Máximo 100 caracteres"),
-  cuentasTextoPdf: z.string().trim().max(2000, "Máximo 2000 caracteres"),
+  cuentasTextoPdf: z.string().transform(normalizarSaltos).pipe(z.string().trim().max(2000, "Máximo 2000 caracteres")),
 });
 export type DatosEmpresa = z.infer<typeof empresaSchema>;
 

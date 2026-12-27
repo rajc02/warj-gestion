@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { nombrePropio } from "./texto";
+import { nombrePropio, normalizarSaltos } from "./texto";
+
+describe("normalizarSaltos", () => {
+  it("convierte \\r\\n y \\r sueltos en \\n", () => {
+    expect(normalizarSaltos("a\r\nb\rc\nd")).toBe("a\nb\nc\nd");
+  });
+
+  it("deja igual un texto sin saltos o que ya usa \\n", () => {
+    expect(normalizarSaltos("hola")).toBe("hola");
+    expect(normalizarSaltos("a\nb")).toBe("a\nb");
+  });
+});
 
 describe("nombrePropio", () => {
   it("pone mayúscula inicial en cada palabra", () => {
