@@ -1,72 +1,19 @@
 # WARJ Gestión
 
-Plataforma web de gestión para WARJ DISTRIBUIDORES S.A.C. (RUC 20556171123, Lima, Perú).
-Reemplaza un cotizador en Excel. La usa una sola persona de la empresa desde una computadora.
+Plataforma web de gestión para WARJ DISTRIBUIDORES S.A.C. (Lima, Perú). Reemplaza el cotizador en Excel: clientes, cotizaciones con PDF, proyectos con ganancia y registro diario de ingresos y gastos.
 
-- Documento base (alcance, modelo de datos, reglas, etapas): https://claude.ai/artifact/EpeUUSw8Ya6xHnS48m9rMA
-- Diseño aprobado de pantallas: https://claude.ai/artifact/1GHexB9256qbj1w6GkGyki
+Alcance, modelo de datos y etapas: `CLAUDE.md` y el documento base.
 
-Antes de empezar una etapa, lee su sección en el documento base y propón un plan. No escribas código hasta que el plan esté aprobado.
+## Cómo correrlo en local
 
-## Fase actual: fase 1
+Necesitas Node.js 24 y Docker.
 
-Módulos: Base y ajustes, Clientes, Cotizaciones, Proyectos, Registro diario e Inicio.
-Fuera de alcance por ahora: facturación electrónica, conciliación bancaria y reportes avanzados. No los empieces aunque parezca fácil.
+```bash
+npm install
+cp .env.example .env        # completa los valores
+docker compose up -d        # PostgreSQL local
+npx prisma migrate dev      # aplica las migraciones
+npm run dev                 # http://localhost:3000
+```
 
-## Stack
-
-- Next.js (App Router) + TypeScript estricto
-- Tailwind CSS. Fuente: Plus Jakarta Sans. Colores del diseño aprobado:
-  fondo #F3F4F6, tarjetas #FFFFFF, borde #E6E8EC, texto #15181D, texto secundario #5E6672,
-  primario #2E5BDB (suave #EAF0FF), acento WARJ #F5B301 (solo logo y detalles),
-  éxito #12805C, aviso #A35F00 (fondo #FFF3DC), error #C23B3B (fondo #FDECEC).
-- PostgreSQL + Prisma, con migraciones versionadas
-- Zod para validar todo lo que entra al servidor
-- Almacenamiento compatible con S3 para fotos, vouchers y PDF
-
-## Comandos
-
-Completa esta sección cuando exista el proyecto (dev, build, test, lint, migraciones, seed, importación del Excel).
-
-## Idioma y nombres
-
-- La interfaz está en español de Perú. Usa "tú" en los textos de la interfaz.
-- Los nombres de dominio (tablas, campos, rutas) van en español, como en el documento base: cliente, cotizacion, proyecto, movimiento.
-- Escribe los comentarios del código en español y solo cuando expliquen por qué, no qué.
-
-## Reglas de dinero (no negociables)
-
-- Nunca uses `number`/float para dinero. Usa `Decimal` (Prisma `@db.Decimal(12,2)`) y una librería decimal en TypeScript.
-- Todo es en soles. IGV = 18%.
-- Usa una sola función para el IGV: `igv = round(subtotal * 0.18, 2)`, `total = subtotal + igv`. Redondeo a 2 decimales, mitad hacia arriba.
-- Un gasto "con IGV" guarda el total pagado: `base = round(total / 1.18, 2)` y `igv = total - base`.
-- La ganancia se calcula siempre sin IGV. Los saldos de las cuentas, con el monto total movido.
-- Una transferencia entre cuentas no es venta, gasto ni ganancia.
-- Al repartir un gasto entre proyectos, los porcentajes deben sumar 100%. La diferencia de céntimos va al primer proyecto.
-- Toda función de cálculo de dinero tiene pruebas unitarias con casos de redondeo.
-
-## Seguridad
-
-- La Clave SOL nunca se pide, guarda ni muestra en esta plataforma. El login es RUC + contraseña propia, con hash (argon2 o bcrypt).
-- Los tokens y secretos (APIsPERU, base de datos, almacenamiento) van solo en variables de entorno del servidor. Nunca en el cliente, en el repositorio ni en los logs.
-- Toda consulta a APIsPERU se hace desde el servidor.
-- Todas las acciones del servidor verifican la sesión y validan la entrada con Zod.
-- Los archivos subidos se validan por tipo (JPG, PNG, WebP, PDF) y tamaño. Se sirven con URLs firmadas, no públicas.
-
-## Reglas de negocio clave
-
-- Las cotizaciones se numeran por año: 001-2027. Siguiente = mayor número del año + 1. El número y el año son únicos juntos.
-- Las cotizaciones no se borran. Cada edición queda en el historial de cambios y regenera el PDF con el mismo nombre (`COTIZACION 001-2027.pdf`).
-- Estados de cotización: creada, proyecto, venta_directa. No existe aprobar ni rechazar.
-- Un proyecto se cierra solo cuando está entregado y cobrado.
-- Una categoría con movimientos se desactiva, no se borra.
-- El PDF de la cotización debe verse igual que la plantilla del Excel: franjas amarillas #FFC000, logo, cuentas bancarias y firma.
-
-## Forma de trabajar
-
-- Una etapa por rama. Commits pequeños, con mensajes en español.
-- Orden dentro de una funcionalidad: esquema y migración, lógica del servidor con pruebas, pantalla.
-- Reutiliza los componentes de interfaz: tarjeta, botón, campo, chip de estado, tabla y menú lateral. No crees variantes nuevas sin motivo.
-- La interfaz debe funcionar bien en una computadora de escritorio. En el celular debe poder usarse, aunque no sea perfecta.
-- Si algo del documento base es ambiguo, pregunta antes de asumir.
-- Antes de dar por terminada una tarea, corre las pruebas, el lint y el build, y revisa la pantalla en el navegador.
+> El proyecto está en la Etapa 0 (preparación). Estos comandos estarán disponibles a medida que se completen los pasos de la etapa.
