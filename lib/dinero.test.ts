@@ -5,6 +5,8 @@ import {
   calcularIgv,
   calcularTotales,
   desglosarGastoConIgv,
+  formatearSoles,
+  leerMonto,
   redondear,
 } from "./dinero";
 
@@ -123,5 +125,73 @@ describe("desglosarGastoConIgv", () => {
       expect(g.base.plus(g.igv).equals(total)).toBe(true);
       expect(g.igv.gte(0)).toBe(true);
     }
+  });
+});
+
+describe("leerMonto", () => {
+  const valor = (t: string) => {
+    const r = leerMonto(t);
+    return r.ok ? r.monto.toFixed(2) : `ERROR: ${r.mensaje}`;
+  };
+
+  it("lee montos simples, con decimales y con miles", () => {
+    expect(valor("1250")).toBe("1250.00");
+    expect(valor("1250.5")).toBe("1250.50");
+    expect(valor("1250.50")).toBe("1250.50");
+    expect(valor("1,250.50")).toBe("1250.50");
+    expect(valor("1,234,567.89")).toBe("1234567.89");
+    expect(valor("0")).toBe("0.00");
+    expect(valor("0.05")).toBe("0.05");
+    expect(valor("  300  ")).toBe("300.00");
+  });
+
+  it("acepta el prefijo S/ y los negativos", () => {
+    expect(valor("S/ 1,250.50")).toBe("1250.50");
+    expect(valor("s/1250")).toBe("1250.00");
+    expect(valor("S/. 80")).toBe("80.00");
+    expect(valor("-300")).toBe("-300.00");
+    expect(valor("-S/ 1,000.10")).toBe("-1000.10");
+  });
+
+  it("no adivina la coma decimal", () => {
+    expect(valor("1250,50")).toContain("Usa punto para los decimales");
+    expect(valor("12,5")).toContain("Usa punto para los decimales");
+  });
+
+  it("rechaza más de 2 decimales en vez de redondear en silencio", () => {
+    expect(valor("10.005")).toContain("máximo 2 decimales");
+    expect(valor("1,000.999")).toContain("máximo 2 decimales");
+  });
+
+  it("rechaza lo que no es un monto", () => {
+    for (const malo of ["", "   ", "-", "abc", "12abc", "1.2.3", "1,23,456", "1,2345", ".5", "5.", "--5", "1e5", "NaN", "Infinity"]) {
+      expect(leerMonto(malo).ok, `"${malo}" debería rechazarse`).toBe(false);
+    }
+  });
+
+  it("respeta el límite de Decimal(12,2)", () => {
+    expect(valor("9,999,999,999.99")).toBe("9999999999.99");
+    expect(valor("10,000,000,000")).toContain("demasiado grande");
+    expect(valor("-10000000000")).toContain("demasiado grande");
+  });
+});
+
+describe("formatearSoles", () => {
+  it("separa miles y deja 2 decimales", () => {
+    expect(formatearSoles("0")).toBe("S/ 0.00");
+    expect(formatearSoles("5")).toBe("S/ 5.00");
+    expect(formatearSoles("999.9")).toBe("S/ 999.90");
+    expect(formatearSoles("1000")).toBe("S/ 1,000.00");
+    expect(formatearSoles("1234567.891")).toBe("S/ 1,234,567.89");
+  });
+
+  it("pone el signo antes de S/ en los negativos y no muestra -0", () => {
+    expect(formatearSoles("-1250.5")).toBe("-S/ 1,250.50");
+    expect(formatearSoles("-0.004")).toBe("S/ 0.00");
+  });
+
+  it("redondea mitad hacia arriba", () => {
+    expect(formatearSoles("0.125")).toBe("S/ 0.13");
+    expect(formatearSoles("2.675")).toBe("S/ 2.68");
   });
 });
