@@ -8,7 +8,22 @@ Alcance, modelo de datos y etapas: `CLAUDE.md` y el documento base.
 
 https://warj-gestion-production.up.railway.app
 
-Se despliega solo desde Railway con cada push a `main`. Antes de cada despliegue corre `prisma migrate deploy` (ver `railway.json`). Todavía no tiene datos reales.
+Se despliega solo desde Railway con cada push a `main`. Todavía no tiene datos reales.
+
+### Configuración de Railway
+
+La configuración vive en el panel de Railway (servicio de la app → Settings), no en el repositorio: Railway dejó de usar `railway.json` ("Config as Code") y lo ignora. Si cambias estos valores, anótalos aquí.
+
+| Campo | Valor |
+|---|---|
+| Build Command | `npm run build` |
+| Pre-deploy Command | `npm run db:migrar:prod` (`prisma migrate deploy`) |
+| Start Command | `npm start` |
+| Healthcheck Path | `/` |
+
+Variables del servicio: `DATABASE_URL` (referencia `${{Postgres.DATABASE_URL}}`) y `SESSION_SECRET` (propio de producción, mínimo 32 caracteres). Falta cualquiera de las dos y la app no arranca.
+
+Para comprobar que las migraciones corrieron: en el despliegue, los Deploy Logs muestran `prisma migrate deploy`; en Postgres → Database existe la tabla `_prisma_migrations` con una fila por migración aplicada.
 
 ## Cómo correrlo en local
 
