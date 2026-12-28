@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estadoDelToken, nombreDelMes } from "./apisperu";
+import { estadoDelToken, nombreDelMes } from "./estado";
 
 describe("estadoDelToken", () => {
   it("sin token o vacío: no configurado", () => {

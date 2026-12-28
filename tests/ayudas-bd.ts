@@ -12,7 +12,7 @@ export function crearDbPrueba(): PrismaClient {
 export async function limpiarBd(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE "sesion", "intento_acceso", "usuario", "empresa_imagen", "empresa", ' +
-      '"gasto_fijo", "cuenta", "categoria", "producto", "consulta_apisperu" RESTART IDENTITY CASCADE',
+      '"gasto_fijo", "cuenta", "categoria", "producto", "consulta_apisperu", "ajuste_consultas_apisperu", "cliente", "direccion_cliente" RESTART IDENTITY CASCADE',
   );
 }
 

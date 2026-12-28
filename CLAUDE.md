@@ -61,9 +61,15 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 
 - La Clave SOL nunca se pide, guarda ni muestra en esta plataforma. El login es RUC + contraseña propia, con hash (argon2 o bcrypt).
 - Los tokens y secretos (APIsPERU, base de datos, almacenamiento) van solo en variables de entorno del servidor. Nunca en el cliente, en el repositorio ni en los logs.
+- El token de APIsPERU (dniruc) viaja en la cabecera `Authorization: Bearer`, no en la URL (su documentación solo menciona `?token=`, pero la cabecera se comprobó con una consulta real). `lib/apisperu/consulta.ts` nunca devuelve ni registra el texto de un error de red y usa `cache: "no-store"`; `next.config.ts` no debe activar `logging.fetches.fullUrl` (una prueba lo vigila).
 - Toda consulta a APIsPERU se hace desde el servidor.
 - Todas las acciones del servidor verifican la sesión y validan la entrada con Zod.
 - Los archivos subidos se validan por tipo (JPG, PNG, WebP, PDF) y tamaño. Se sirven con URLs firmadas, no públicas.
+
+## Roles
+
+- La tabla `usuario` tiene el rol `admin` (el único que se usa hoy) y `lectura`, pensado para la contadora ("Acceso de solo lectura para la contadora", en las mejoras futuras del documento base). Todavía no hay forma de crear un usuario `lectura`: `crear-usuario` solo crea administradores y no hay pantalla de usuarios.
+- Toda acción nueva del servidor debe seguir revisando el rol como en Ajustes y Clientes (`usuario.rol !== "admin"` → `SOLO_LECTURA`), y las pantallas deben ocultar los botones que cambian datos. No lo quites aunque hoy no se use.
 
 ## Reglas de negocio clave
 
@@ -75,6 +81,8 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 - El PDF de la cotización debe verse igual que la plantilla del Excel: franjas amarillas #FFC000, logo, cuentas bancarias y firma.
 
 ## Forma de trabajar
+
+- Desde la Etapa 2 el código se organiza por módulo: `lib/<módulo>/` (lógica, esquemas, pruebas) y `app/(app)/<módulo>/` (pantallas y acciones). Lo compartido va en `lib/comun/`. Ajustes se queda como está.
 
 - Una etapa por rama. Commits pequeños, con mensajes en español.
 - Orden dentro de una funcionalidad: esquema y migración, lógica del servidor con pruebas, pantalla.
