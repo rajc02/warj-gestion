@@ -206,3 +206,15 @@ model DireccionCliente {
   @@index([clienteId])
   @@map("direccion_cliente")
 }
+
+// Corrección a mano del contador del mes: lo que decía el panel de APIsPERU en
+// ese momento. No son consultas falsas: las consultas hechas después se suman.
+model AjusteConsultasApisperu {
+  id         Int      @id @default(autoincrement())
+  // "aaaa-mm", en hora de Lima. Un mes nuevo no tiene ajuste y vuelve a cero.
+  mes        String   @unique @db.VarChar(7)
+  usadas     Int
+  ajustadoEn DateTime @default(now()) @map("ajustado_en")
+
+  @@map("ajuste_consultas_apisperu")
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { ChipEstado } from "@/components/ui/chip-estado";
+import { AjustarContador } from "./ajustar-contador";
 import { Tarjeta } from "@/components/ui/tarjeta";
 import { contarConsultasDelMes, estadoDelToken } from "@/lib/apisperu/estado";
 import { db } from "@/lib/db";
@@ -19,9 +20,9 @@ export default function Pagina() {
 }
 
 async function Contenido() {
-  await exigirSesion();
   await io();
   const token = estadoDelToken(env.APISPERU_TOKEN);
+  const usuario = await exigirSesion();
   const consultas = await contarConsultasDelMes(db, new Date());
 
   return (
@@ -49,6 +50,16 @@ async function Contenido() {
         {consultas.usadas.toLocaleString("en-US")} de {consultas.limite.toLocaleString("en-US")}{" "}
         <span className="ml-1 text-sm font-medium text-texto-suave">consultas en {consultas.mes}</span>
       </p>
+      {consultas.ajustadoEn ? (
+        <p className="mt-1 text-[13px] text-texto-suave">
+          Ajustado a mano el {consultas.ajustadoEn.toLocaleDateString("es-PE", { day: "numeric", month: "long", timeZone: "America/Lima" })}; las consultas nuevas se suman.
+        </p>
+      ) : null}
+      {usuario.rol === "admin" ? (
+        <div className="mt-4">
+          <AjustarContador usadas={consultas.usadas} mes={consultas.mes} />
+        </div>
+      ) : null}
     </Tarjeta>
   );
 }

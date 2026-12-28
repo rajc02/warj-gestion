@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { crearDbPrueba, limpiarBd } from "../../tests/ayudas-bd";
-import { contarConsultasDelMes } from "./estado";
+import { ajustarContadorDelMes, contarConsultasDelMes } from "./estado";
 import { consultarRegistrando } from "./uso";
 
 const db = crearDbPrueba();
@@ -46,5 +46,31 @@ describe("consultarRegistrando", () => {
     await db.consultaApisperu.createMany({ data: Array.from({ length: 999 }, () => ({ tipo: "ruc", creadoEn: AHORA })) });
     expect(await consultarRegistrando(db, entrada, AHORA)).toMatchObject({ ok: true });
     expect((await contarConsultasDelMes(db, AHORA)).usadas).toBe(1000);
+  });
+});
+
+describe("el límite usa el total ajustado", () => {
+  it("con el contador ajustado a 1000 ya no consulta", async () => {
+    await ajustarContadorDelMes(db, "1000", AHORA);
+    let llamadas = 0;
+    const espia = (async () => { llamadas++; return ok(""); }) as unknown as typeof fetch;
+    expect(await consultarRegistrando(db, { ...entrada, buscar: espia }, AHORA)).toMatchObject({ ok: false, motivo: "limite" });
+    expect(llamadas).toBe(0);
+  });
+
+  it("ajustado a 998 deja hacer dos consultas más y la tercera ya no", async () => {
+    await ajustarContadorDelMes(db, "998", new Date(AHORA.getTime() - 1000));
+    const a = await consultarRegistrando(db, entrada, AHORA);
+    const b = await consultarRegistrando(db, entrada, new Date(AHORA.getTime() + 1000));
+    const c = await consultarRegistrando(db, entrada, new Date(AHORA.getTime() + 2000));
+    expect([a.ok, b.ok, c.ok]).toEqual([true, true, false]);
+    expect((await contarConsultasDelMes(db, new Date(AHORA.getTime() + 3000))).usadas).toBe(1000);
+  });
+
+  it("ajustar hacia abajo libera consultas aunque las reales sean más", async () => {
+    await db.consultaApisperu.createMany({ data: Array.from({ length: 1000 }, () => ({ tipo: "ruc", creadoEn: AHORA })) });
+    expect(await consultarRegistrando(db, entrada, AHORA)).toMatchObject({ ok: false, motivo: "limite" });
+    await ajustarContadorDelMes(db, "10", new Date(AHORA.getTime() + 500));
+    expect(await consultarRegistrando(db, entrada, new Date(AHORA.getTime() + 1000))).toMatchObject({ ok: true });
   });
 });
