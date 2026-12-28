@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { ChipEstado } from "@/components/ui/chip-estado";
 import { Tarjeta } from "@/components/ui/tarjeta";
-import { contarConsultasDelMes, estadoDelToken } from "@/lib/apisperu";
+import { contarConsultasDelMes, estadoDelToken } from "@/lib/apisperu/estado";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { exigirSesion } from "@/lib/sesion";

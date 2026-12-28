@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { crearDbPrueba, limpiarBd } from "../tests/ayudas-bd";
-import { contarConsultasDelMes } from "./apisperu";
+import { crearDbPrueba, limpiarBd } from "../../tests/ayudas-bd";
+import { contarConsultasDelMes } from "./estado";
 
 const db = crearDbPrueba();
 beforeEach(() => limpiarBd(db));
