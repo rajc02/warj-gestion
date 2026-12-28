@@ -26,6 +26,17 @@ enum TipoCategoria {
   ingreso
 }
 
+enum TipoDocumento {
+  ruc
+  dni
+}
+
+enum TipoDireccion {
+  fiscal
+  obra
+  otra
+}
+
 enum TipoImagen {
   logo
   firma
@@ -161,4 +172,37 @@ model ConsultaApisperu {
 
   @@index([creadoEn])
   @@map("consulta_apisperu")
+}
+
+// Cartera de clientes. El tipo y número de documento no se editan después de crear.
+model Cliente {
+  id              Int                @id @default(autoincrement())
+  tipoDoc         TipoDocumento      @map("tipo_doc")
+  numeroDoc       String             @unique @map("numero_doc") @db.VarChar(11)
+  nombre          String
+  contacto        String             @default("")
+  telefono        String             @default("")
+  email           String             @default("")
+  // Queda para la fase de facturación: todavía no tiene pantalla.
+  agenteRetencion Boolean            @default(false) @map("agente_retencion")
+  // Lo que SUNAT decía al crearlo (ACTIVO, HABIDO…). Vacío en DNI o si se escribió a mano.
+  estadoSunat     String             @default("") @map("estado_sunat")
+  condicionSunat  String             @default("") @map("condicion_sunat")
+  activo          Boolean            @default(true)
+  creadoEn        DateTime           @default(now()) @map("creado_en")
+  direcciones     DireccionCliente[]
+
+  @@map("cliente")
+}
+
+model DireccionCliente {
+  id        Int           @id @default(autoincrement())
+  clienteId Int           @map("cliente_id")
+  direccion String
+  tipo      TipoDireccion
+  principal Boolean       @default(false)
+  cliente   Cliente       @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@index([clienteId])
+  @@map("direccion_cliente")
 }
