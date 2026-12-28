@@ -158,9 +158,9 @@ export function PanelClientes({ clientes, soloLectura }: { clientes: ClienteFila
 
         {actual ? (
           <FichaCliente cliente={actual} soloLectura={soloLectura} onAccion={alAccion} />
-        ) : (
+        ) : clientes.length > 0 ? (
           <aside className="rounded-2xl border border-borde bg-tarjeta p-6 text-sm text-texto-suave">Elige un cliente para ver su ficha.</aside>
-        )}
+        ) : null}
       </div>
 
       <Modal abierto={dialogo?.tipo === "nuevo"} titulo="Nuevo cliente" onCerrar={cerrar}>

@@ -61,6 +61,7 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 
 - La Clave SOL nunca se pide, guarda ni muestra en esta plataforma. El login es RUC + contraseña propia, con hash (argon2 o bcrypt).
 - Los tokens y secretos (APIsPERU, base de datos, almacenamiento) van solo en variables de entorno del servidor. Nunca en el cliente, en el repositorio ni en los logs.
+- La API de APIsPERU (dniruc) solo documenta el token como `?token=` en la URL. Por eso `lib/apisperu/consulta.ts` nunca devuelve ni registra la URL ni el texto de un error de red, usa `cache: "no-store"`, y `next.config.ts` no debe activar `logging.fetches.fullUrl` (hay una prueba que lo vigila).
 - Toda consulta a APIsPERU se hace desde el servidor.
 - Todas las acciones del servidor verifican la sesión y validan la entrada con Zod.
 - Los archivos subidos se validan por tipo (JPG, PNG, WebP, PDF) y tamaño. Se sirven con URLs firmadas, no públicas.
@@ -75,6 +76,8 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 - El PDF de la cotización debe verse igual que la plantilla del Excel: franjas amarillas #FFC000, logo, cuentas bancarias y firma.
 
 ## Forma de trabajar
+
+- Desde la Etapa 2 el código se organiza por módulo: `lib/<módulo>/` (lógica, esquemas, pruebas) y `app/(app)/<módulo>/` (pantallas y acciones). Lo compartido va en `lib/comun/`. Ajustes se queda como está.
 
 - Una etapa por rama. Commits pequeños, con mensajes en español.
 - Orden dentro de una funcionalidad: esquema y migración, lógica del servidor con pruebas, pantalla.
