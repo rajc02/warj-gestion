@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cambiosDeCliente } from "./clientes-cambios";
+import { cambiosDeCliente, cambiosDeDireccion } from "./clientes-cambios";
 import { datosClienteSchema, direccionSchema, nuevoClienteSchema } from "./esquemas";
 import { filtrarClientes } from "./filtrar";
 
@@ -80,5 +80,20 @@ describe("filtrarClientes", () => {
   it("oculta inactivos salvo que se pidan; vacío devuelve todo lo visible", () => {
     expect(filtrarClientes(lista, "", false)).toHaveLength(2);
     expect(filtrarClientes(lista, "  ", true)).toHaveLength(3);
+  });
+});
+
+describe("cambiosDeDireccion", () => {
+  const antes = { direccion: "AV. X 1", tipo: "obra", principal: false };
+  it("describe lo que cambió con nombres legibles", () => {
+    expect(cambiosDeDireccion(antes, { direccion: "AV.  X 1 ", tipo: "otra", principal: true })).toEqual([
+      { campo: "Tipo", antes: "Obra", despues: "Otra" },
+      { campo: "Principal", antes: "No", despues: "Sí" },
+    ]);
+    expect(cambiosDeDireccion(antes, antes)).toEqual([]);
+  });
+  it("null si no es válida", () => {
+    expect(cambiosDeDireccion(antes, { ...antes, direccion: " " })).toBeNull();
+    expect(cambiosDeDireccion(antes, { ...antes, tipo: "casa" })).toBeNull();
   });
 });

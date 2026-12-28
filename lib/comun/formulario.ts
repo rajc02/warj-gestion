@@ -15,6 +15,8 @@ export class ErrorDeCampo extends ErrorAjustes {
 
 export type EstadoForm = {
   ok?: string;
+  // Id del registro recién creado, para que la pantalla pueda mostrarlo.
+  id?: number;
   error?: string;
   // Mensaje por campo, para mostrarlo debajo de cada uno.
   errores?: Record<string, string>;
