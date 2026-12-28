@@ -66,6 +66,11 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 - Todas las acciones del servidor verifican la sesión y validan la entrada con Zod.
 - Los archivos subidos se validan por tipo (JPG, PNG, WebP, PDF) y tamaño. Se sirven con URLs firmadas, no públicas.
 
+## Roles
+
+- La tabla `usuario` tiene el rol `admin` (el único que se usa hoy) y `lectura`, pensado para la contadora ("Acceso de solo lectura para la contadora", en las mejoras futuras del documento base). Todavía no hay forma de crear un usuario `lectura`: `crear-usuario` solo crea administradores y no hay pantalla de usuarios.
+- Toda acción nueva del servidor debe seguir revisando el rol como en Ajustes y Clientes (`usuario.rol !== "admin"` → `SOLO_LECTURA`), y las pantallas deben ocultar los botones que cambian datos. No lo quites aunque hoy no se use.
+
 ## Reglas de negocio clave
 
 - Las cotizaciones se numeran por año: 001-2027. Siguiente = mayor número del año + 1. El número y el año son únicos juntos.
