@@ -25,8 +25,7 @@ export type ResultadoConsulta =
   | { ok: true; tipo: "dni"; datos: DatosDni }
   | { ok: false; motivo: MotivoFalla; mensaje: string };
 
-// Mensajes para la persona. Nunca llevan texto de la API ni de la red: así no
-// puede colarse la dirección de la consulta, que lleva el token.
+// Mensajes para la persona. Nunca llevan texto de la API ni de la red.
 const MENSAJES: Record<MotivoFalla, string> = {
   sin_token: "La consulta automática no está configurada.",
   token_invalido: "El servicio rechazó la consulta automática (revisa el token de APIsPERU).",
@@ -76,25 +75,26 @@ type Entrada = {
   tiempoMs?: number;
 };
 
-// Consulta SUNAT (RUC) o RENIEC (DNI) por APIsPERU. El token viaja en la dirección
-// porque su documentación no ofrece otra forma; por eso nada de lo que se
-// devuelve o se registra incluye esa dirección.
+// Consulta SUNAT (RUC) o RENIEC (DNI) por APIsPERU. El token viaja en la cabecera
+// Authorization, no en la dirección: así no queda en logs ni en mensajes de error.
+// Su documentación solo menciona ?token=, pero la cabecera se comprobó con una
+// consulta real; si dejara de funcionar, la respuesta sería "token_invalido".
 export async function consultarDocumento(entrada: Entrada): Promise<ResultadoConsulta> {
   const token = entrada.token?.trim();
   if (!token) return falla("sin_token");
 
-  const url = `${BASE}/${entrada.tipo}/${entrada.numero}?token=${encodeURIComponent(token)}`;
+  const url = `${BASE}/${entrada.tipo}/${entrada.numero}`;
   let respuesta: Response;
   try {
     respuesta = await (entrada.buscar ?? fetch)(url, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(entrada.tiempoMs ?? TIEMPO_MAXIMO_MS),
     });
   } catch {
-    // El error de red puede traer la dirección con el token: no se conserva.
+    // No se conserva el error de red, por si trajera datos de la consulta.
     return falla("sin_conexion");
   }
 

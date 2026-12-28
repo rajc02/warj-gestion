@@ -48,7 +48,7 @@ export function FichaCliente({
     <aside aria-label={`Ficha de ${cliente.nombre}`} className="flex flex-col gap-5 rounded-2xl border border-borde bg-tarjeta p-5 md:p-[22px]">
       <div className="flex items-center gap-3.5">
         <Avatar cliente={cliente} tamano="ficha" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="text-lg leading-tight font-extrabold break-words">{cliente.nombre}</h2>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-texto-suave">
             <span>
@@ -57,6 +57,17 @@ export function FichaCliente({
             {sunat ? <span className={`font-bold ${sunatBien ? "text-exito" : "text-aviso"}`}>· {sunat}</span> : null}
             {cliente.activo ? null : <ChipEstado>Inactivo</ChipEstado>}
           </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {/* Se activa en la Etapa 3, cuando existan las cotizaciones. */}
+            <Boton disabled title="Disponible cuando estén las cotizaciones" className="h-9 px-3.5 text-[13px]">
+              Nueva cotización
+            </Boton>
+            {soloLectura ? null : (
+              <Boton variante="secundario" className="h-9 px-3.5 text-[13px]" onClick={() => onAccion({ tipo: "editar" })}>
+                Editar datos
+              </Boton>
+            )}
+          </div>
         </div>
       </div>
 
@@ -122,17 +133,6 @@ export function FichaCliente({
       </section>
 
       <div className="flex flex-col gap-2.5">
-        <div className="grid grid-cols-2 gap-2.5">
-          {/* Se activa en la Etapa 3, cuando existan las cotizaciones. */}
-          <Boton disabled title="Disponible cuando estén las cotizaciones">
-            Nueva cotización
-          </Boton>
-          {soloLectura ? null : (
-            <Boton variante="secundario" onClick={() => onAccion({ tipo: "editar" })}>
-              Editar datos
-            </Boton>
-          )}
-        </div>
         {soloLectura ? null : (
           <div className="flex flex-wrap justify-end gap-2">
             {cliente.activo ? (

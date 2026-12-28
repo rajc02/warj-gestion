@@ -27,10 +27,11 @@ describe("consultarDocumento: éxito", () => {
     expect(r).toEqual({ ok: true, tipo: "dni", datos: { nombre: "QUISPE MAMANI JUAN CARLOS" } });
   });
 
-  it("pide la dirección correcta con el token codificado, sin caché y con límite de tiempo", async () => {
+  it("pide la dirección correcta con el token en la cabecera (no en la URL), sin caché y con límite de tiempo", async () => {
     let url = "", init: RequestInit | undefined;
-    await consultarDocumento({ tipo: "ruc", numero: "20556171123", token: "a b&c", buscar: (async (u: string, i: RequestInit) => { url = u; init = i; return json(RUC_OK); }) as unknown as typeof fetch });
-    expect(url).toBe("https://dniruc.apisperu.com/api/v1/ruc/20556171123?token=a%20b%26c");
+    await consultarDocumento({ tipo: "ruc", numero: "20556171123", token: " a b&c ", buscar: (async (u: string, i: RequestInit) => { url = u; init = i; return json(RUC_OK); }) as unknown as typeof fetch });
+    expect(url).toBe("https://dniruc.apisperu.com/api/v1/ruc/20556171123");
+    expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer a b&c");
     expect(init?.cache).toBe("no-store");
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(init?.redirect).toBe("error");
@@ -82,7 +83,7 @@ describe("consultarDocumento: fallas", () => {
     expect(falla(r)).toBe("sin_conexion");
   });
 
-  it("el token nunca aparece en lo que se devuelve, ni aunque la red lo traiga en el error", async () => {
+  it("el token nunca aparece en lo que se devuelve, ni aunque la red o la API lo traigan en el error", async () => {
     const casos: Array<() => Response | Promise<Response>> = [
       () => { throw new TypeError(`fetch failed https://dniruc.apisperu.com/api/v1/ruc/1?token=${TOKEN}`); },
       () => json({ success: false, message: `token ${TOKEN} inválido` }, 200),
@@ -98,6 +99,10 @@ describe("consultarDocumento: fallas", () => {
 });
 
 describe("armarDireccion", () => {
+  it("la dirección real de SUNAT ya trae el distrito, la provincia y el departamento: no se repiten", () => {
+    const real = "CAL. 3 MZA. B LOTE. 14 A.V. LAS FLORES DE CARABAYLLO LIMA LIMA CARABAYLLO";
+    expect(armarDireccion({ direccion: real, departamento: "LIMA", provincia: "LIMA", distrito: "CARABAYLLO" })).toBe(real);
+  });
   it("une calle, distrito, provincia y departamento sin repetir", () => {
     expect(armarDireccion({ direccion: "AV. INDUSTRIAL 1450", distrito: "LOS OLIVOS", provincia: "LIMA", departamento: "LIMA" })).toBe("AV. INDUSTRIAL 1450 - LOS OLIVOS - LIMA");
   });

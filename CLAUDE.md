@@ -61,7 +61,7 @@ Pendientes de agregar cuando existan: seed e importación del Excel.
 
 - La Clave SOL nunca se pide, guarda ni muestra en esta plataforma. El login es RUC + contraseña propia, con hash (argon2 o bcrypt).
 - Los tokens y secretos (APIsPERU, base de datos, almacenamiento) van solo en variables de entorno del servidor. Nunca en el cliente, en el repositorio ni en los logs.
-- La API de APIsPERU (dniruc) solo documenta el token como `?token=` en la URL. Por eso `lib/apisperu/consulta.ts` nunca devuelve ni registra la URL ni el texto de un error de red, usa `cache: "no-store"`, y `next.config.ts` no debe activar `logging.fetches.fullUrl` (hay una prueba que lo vigila).
+- El token de APIsPERU (dniruc) viaja en la cabecera `Authorization: Bearer`, no en la URL (su documentación solo menciona `?token=`, pero la cabecera se comprobó con una consulta real). `lib/apisperu/consulta.ts` nunca devuelve ni registra el texto de un error de red y usa `cache: "no-store"`; `next.config.ts` no debe activar `logging.fetches.fullUrl` (una prueba lo vigila).
 - Toda consulta a APIsPERU se hace desde el servidor.
 - Todas las acciones del servidor verifican la sesión y validan la entrada con Zod.
 - Los archivos subidos se validan por tipo (JPG, PNG, WebP, PDF) y tamaño. Se sirven con URLs firmadas, no públicas.
